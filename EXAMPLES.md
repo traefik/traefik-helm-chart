@@ -1404,7 +1404,7 @@ metrics:
           targetLabel: nodename
           replacement: $1
           action: replace
-      jobLabel: traefik
+      jobLabel: app.kubernetes.io/name
       interval: 30s
       honorLabels: true
     headerLabels:
