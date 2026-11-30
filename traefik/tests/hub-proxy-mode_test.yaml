@@ -24,7 +24,7 @@ tests:
     asserts:
       - equal:
           path: spec.template.spec.containers[0].image
-          value: ghcr.io/traefik/traefik-hub:v3.21.0
+          value: ghcr.io/traefik/traefik-hub:v3.21.13
         template: deployment.yaml
 
   - it: should not mount the license token in proxy mode
