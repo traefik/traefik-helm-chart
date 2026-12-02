@@ -432,6 +432,8 @@ Kubernetes: `>=1.30.0-0`
 | persistence.subPath | string | `""` | Only mount a subpath of the Volume into the pod |
 | persistence.volumeName | string | `""` |  |
 | podDisruptionBudget | object | See _values.yaml_ | [Pod Disruption Budget](https://kubernetes.io/docs/reference/kubernetes-api/policy-resources/pod-disruption-budget-v1/) |
+| podDisruptionBudget.maxUnavailable | string/int | `nil` | Maximum number or percentage of pods that can be unavailable. |
+| podDisruptionBudget.minAvailable | string/int | `nil` | Minimum number or percentage of pods that must stay available. |
 | podDisruptionBudget.unhealthyPodEvictionPolicy | string | `nil` | Set [unhealthy pod eviction policy](https://kubernetes.io/docs/tasks/run-application/configure-pdb/#unhealthy-pod-eviction-policy). When unset, Kubernetes uses IfHealthyBudget. |
 | podSecurityContext | object | See _values.yaml_ | [Pod Security Context](https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/pod-v1/#security-context) |
 | ports.metrics.enabled | bool | `true` | Set to false to disable this entryPoint |

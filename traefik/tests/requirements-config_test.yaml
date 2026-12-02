@@ -1466,3 +1466,41 @@ tests:
       gateway.allowedListeners.namespaces.from: All
     asserts:
       - notFailedTemplate: {}
+
+  - it: should fail when podDisruptionBudget.minAvailable and maxUnavailable are both set
+    set:
+      podDisruptionBudget:
+        enabled: true
+        minAvailable: 1
+        maxUnavailable: 1
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: podDisruptionBudget.minAvailable and podDisruptionBudget.maxUnavailable cannot be used together."
+
+  - it: should fail when podDisruptionBudget.minAvailable is 0 and maxUnavailable is set
+    set:
+      podDisruptionBudget:
+        enabled: true
+        minAvailable: 0
+        maxUnavailable: 1
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: podDisruptionBudget.minAvailable and podDisruptionBudget.maxUnavailable cannot be used together."
+
+  - it: should accept podDisruptionBudget.minAvailable with an empty maxUnavailable
+    set:
+      podDisruptionBudget:
+        enabled: true
+        minAvailable: 1
+        maxUnavailable: ""
+    asserts:
+      - notFailedTemplate: {}
+
+  - it: should accept both podDisruptionBudget fields when the PodDisruptionBudget is disabled
+    set:
+      podDisruptionBudget:
+        enabled: false
+        minAvailable: 1
+        maxUnavailable: 1
+    asserts:
+      - notFailedTemplate: {}

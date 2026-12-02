@@ -124,7 +124,9 @@ deployment:
 # @default -- See _values.yaml_
 podDisruptionBudget:  # @schema additionalProperties: false
   enabled: false
+  # -- (string/int) Maximum number or percentage of pods that can be unavailable.
   maxUnavailable:  # @schema type:[string, integer, null];minimum:0
+  # -- (string/int) Minimum number or percentage of pods that must stay available.
   minAvailable:    # @schema type:[string, integer, null];minimum:0
   # -- Set [unhealthy pod eviction policy](https://kubernetes.io/docs/tasks/run-application/configure-pdb/#unhealthy-pod-eviction-policy). When unset, Kubernetes uses IfHealthyBudget.
   unhealthyPodEvictionPolicy:  # @schema enum:[IfHealthyBudget, AlwaysAllow, null]; type:[string, null]
