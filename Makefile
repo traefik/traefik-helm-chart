@@ -1,4 +1,4 @@
-.PHONY: lint test snapshots test-changelog check-renovate
+.PHONY: lint test snapshots test-changelog check-renovate vks-acd test-vks-acd
 
 IMAGE_CHART_TESTING=quay.io/helmpack/chart-testing:v3.15.0
 IMAGE_HELM_CHANGELOG=ghcr.io/traefik/helm-changelog:v1.0.0
@@ -19,6 +19,12 @@ test-changelog:
 
 check-renovate:
 	./hack/check-renovate-hints.sh
+
+vks-acd:
+	./hack/vks-acd.sh
+
+test-vks-acd:
+	./hack/test-vks-acd.sh
 
 lint:
 	docker run ${DOCKER_ARGS} --env GIT_SAFE_DIR="true" --entrypoint /bin/sh --rm -v $(CURDIR):/charts -w /charts $(IMAGE_CHART_TESTING) /charts/hack/ct.sh lint
@@ -44,4 +50,5 @@ changelog:
 # helm-changelog rewrites every chart under /data, golden test fixtures included.
 	@git checkout -- .github/fixtures
 	@./hack/changelog.sh
+	@./hack/vks-acd.sh
 	@echo "== Updating finished"

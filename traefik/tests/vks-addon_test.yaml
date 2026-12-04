@@ -1,0 +1,101 @@
+suite: VKS add-on defaults
+templates:
+  - deployment.yaml
+  - poddisruptionbudget.yaml
+  - requirements.yaml
+  - service.yaml
+  - ingressclass.yaml
+  - gatewayclass.yaml
+  - gateway.yaml
+values:
+  - ./values/vks-addon-defaults.yaml
+tests:
+  - it: should run 2 replicas with the add-on resources
+    template: deployment.yaml
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 2
+      - equal:
+          path: spec.template.spec.containers[0].resources
+          value:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+  - it: should enable the CRD and Ingress providers but not the Gateway provider
+    template: deployment.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --providers.kubernetescrd
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --providers.kubernetesingress
+      - notExists:
+          path: spec.template.spec.containers[0].args[?(@ =~ /^--providers\.kubernetesgateway/)]
+  - it: should render a PodDisruptionBudget with maxUnavailable 1
+    template: poddisruptionbudget.yaml
+    asserts:
+      - equal:
+          path: spec.maxUnavailable
+          value: 1
+      - notExists:
+          path: spec.minAvailable
+  - it: should fail when the user sets minAvailable and keeps the default maxUnavailable
+    template: requirements.yaml
+    set:
+      podDisruptionBudget:
+        minAvailable: 1
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: podDisruptionBudget.minAvailable and podDisruptionBudget.maxUnavailable cannot be used together."
+  - it: should render only minAvailable when the user clears maxUnavailable
+    template: poddisruptionbudget.yaml
+    set:
+      podDisruptionBudget:
+        minAvailable: 1
+        maxUnavailable: ""
+    asserts:
+      - equal:
+          path: spec.minAvailable
+          value: 1
+      - notExists:
+          path: spec.maxUnavailable
+  - it: should expose Traefik through a LoadBalancer Service
+    template: service.yaml
+    asserts:
+      - equal:
+          path: spec.type
+          value: LoadBalancer
+  - it: should create the traefik IngressClass without making it the default
+    template: ingressclass.yaml
+    asserts:
+      - equal:
+          path: metadata.name
+          value: traefik
+      - equal:
+          path: metadata.annotations["ingressclass.kubernetes.io/is-default-class"]
+          value: "false"
+  - it: should not render Gateway API objects by default
+    templates:
+      - gatewayclass.yaml
+      - gateway.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: should render the Gateway API objects once the user enables the provider
+    set:
+      providers:
+        kubernetesGateway:
+          enabled: true
+    asserts:
+      - equal:
+          path: metadata.name
+          value: traefik
+        template: gatewayclass.yaml
+      - equal:
+          path: metadata.name
+          value: traefik-gateway
+        template: gateway.yaml

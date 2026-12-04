@@ -5,6 +5,7 @@ type: application
 version: 41.1.0
 appVersion: v3.7.9
 annotations:
+  addons.kubernetes.vmware.com/addon-config-definition: placeholder-not-a-real-definition
   traefik.io/proxy-min-version: v3.6.0
   traefik.io/proxy-max-version: v3.7.9
   artifacthub.io/changes: |
