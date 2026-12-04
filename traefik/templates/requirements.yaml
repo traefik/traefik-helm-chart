@@ -27,6 +27,10 @@
   {{- fail "ERROR: The Gateway 'defaultScope' field is experimental. Enable it by setting providers.kubernetesGateway.experimentalChannel=true" }}
 {{- end }}
 
+{{- if and .Values.podDisruptionBudget.enabled (include "traefik.isSet" .Values.podDisruptionBudget.minAvailable) (include "traefik.isSet" .Values.podDisruptionBudget.maxUnavailable) }}
+  {{- fail "ERROR: podDisruptionBudget.minAvailable and podDisruptionBudget.maxUnavailable cannot be used together." }}
+{{- end }}
+
 {{- if .Values.rbac.namespaced }}
   {{- if .Values.providers.kubernetesGateway.enabled }}
     {{- fail "ERROR: Kubernetes Gateway provider requires ClusterRole. RBAC cannot be namespaced." }}

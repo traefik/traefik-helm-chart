@@ -2522,6 +2522,7 @@
                     "type": "boolean"
                 },
                 "maxUnavailable": {
+                    "description": "Maximum number or percentage of pods that can be unavailable.",
                     "type": [
                         "string",
                         "integer",
@@ -2530,6 +2531,7 @@
                     "minimum": 0
                 },
                 "minAvailable": {
+                    "description": "Minimum number or percentage of pods that must stay available.",
                     "type": [
                         "string",
                         "integer",
