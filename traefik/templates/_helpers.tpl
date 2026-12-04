@@ -247,6 +247,7 @@ It requires a dict with "Version" and "Hub".
 {{/*
 Gateway API CRD version to install for the effective Proxy version.
 Hub images use the embedded Proxy version resolved by traefik.proxyVersion.
+When the version for the default Proxy changes, review the Gateway provider default in traefik/vks/addon-config-definition.yaml and the Gateway API check in traefik/vks/README.md.
 */}}
 {{- define "traefik.gatewayAPIVersion" -}}
   {{- $version := include "traefik.proxyVersion" . -}}

@@ -14,6 +14,8 @@ make docs          # Regenerate traefik/VALUES.md via helm-docs
 make schema        # Regenerate values.schema.json (requires helm-schema plugin: helm plugin install https://github.com/losisin/helm-values-schema-json.git)
 make changelog     # Update Changelogs
 make test-changelog # Golden tests for the artifacthub.io/changes annotation
+make vks-acd       # Regenerate the VKS add-on annotation from traefik/vks/ (needs mikefarah yq v4 and jq on the host)
+make test-vks-acd  # Tests for hack/vks-acd.sh
 ```
 
 Run a single unit test file:
@@ -98,7 +100,7 @@ chore(deps): update traefik image to v3.7.1
    - patch: everything else
 2. Bump `version` in `traefik/Chart.yaml` (and `hub-manager/Chart.yaml` only if that chart is released too), then `make docs`.
 3. Commit `chore(release): 🚀 publish X.Y.Z`. helm-changelog needs this commit to title the section, so commit first.
-4. Run `make changelog`, then amend the release commit with the updated `Changelog.md` and `Chart.yaml`.
+4. Run `make changelog`, then amend the release commit with the updated `Changelog.md` and `Chart.yaml`. It also renames the VKS add-on definition after the new version, so it needs mikefarah yq v4 and jq on the host.
 5. Add an `**Upgrade Notes**` block by hand in `Changelog.md`, after the commit list and before `### Default value changes`, when a change needs user action. Keep each note short and link its PR.
 6. Run `make test-changelog`, then open the PR with the `kind/release` label.
 

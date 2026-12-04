@@ -67,6 +67,16 @@ jobs:
       - name: Test changelog annotations
         run: make test-changelog
 
+      - name: Check VKS add-on definition
+        run: |
+          make test-vks-acd
+          make vks-acd
+          if [[ -n $(git status --porcelain -- traefik/Chart.yaml traefik/tests/values/vks-addon-defaults.yaml) ]]; then
+            echo "The VKS add-on definition is out of date. Run make vks-acd"
+            git diff
+            exit 1
+          fi
+
       - name: Check Renovate appVersion hints
         run: make check-renovate
 

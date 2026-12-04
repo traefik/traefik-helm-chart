@@ -1,0 +1,171 @@
+# Source of the addons.kubernetes.vmware.com/addon-config-definition annotation
+# in traefik/Chart.yaml. After a change, run `make vks-acd` and commit this file,
+# traefik/Chart.yaml and traefik/tests/values/vks-addon-defaults.yaml.
+# metadata.name is written by hack/vks-acd.sh from the chart version.
+# See traefik/vks/README.md.
+apiVersion: addons.kubernetes.vmware.com/v1alpha1
+kind: AddonConfigDefinition
+metadata:
+  namespace: vmware-system-vks-public
+spec:
+  schema:
+    openAPIV3Schema:
+      type: object
+      properties:
+        helmOptions:
+          description: Configuration for the HelmRelease resource
+          type: object
+          default: {}
+          properties:
+            install:
+              description: Configuration for the Helm install action
+              type: object
+              default: {}
+              properties:
+                createNamespace:
+                  description: Whether to create the target namespace if it does not exist
+                  type: boolean
+                  default: true
+            targetNamespace:
+              description: The target namespace in the guest cluster where the Helm chart will be installed
+              type: string
+              default: traefik
+        helmValues:
+          description: Custom Helm values to pass to the chart
+          type: object
+          default: {}
+          x-kubernetes-preserve-unknown-fields: true
+          properties:
+            deployment:
+              type: object
+              default: {}
+              x-kubernetes-preserve-unknown-fields: true
+              properties:
+                replicas: {type: integer, default: 2}
+            podDisruptionBudget:
+              type: object
+              default: {}
+              x-kubernetes-preserve-unknown-fields: true
+              properties:
+                enabled: {type: boolean, default: true}
+                maxUnavailable: {x-kubernetes-int-or-string: true, default: 1}
+            ingressClass:
+              type: object
+              default: {}
+              x-kubernetes-preserve-unknown-fields: true
+              properties:
+                enabled: {type: boolean, default: true}
+                isDefaultClass: {type: boolean, default: false}
+                name: {type: string, default: traefik}
+            providers:
+              type: object
+              default: {}
+              x-kubernetes-preserve-unknown-fields: true
+              properties:
+                kubernetesCRD:
+                  type: object
+                  default: {}
+                  x-kubernetes-preserve-unknown-fields: true
+                  properties:
+                    enabled: {type: boolean, default: true}
+                kubernetesIngress:
+                  type: object
+                  default: {}
+                  x-kubernetes-preserve-unknown-fields: true
+                  properties:
+                    enabled: {type: boolean, default: true}
+                kubernetesGateway:
+                  type: object
+                  default: {}
+                  x-kubernetes-preserve-unknown-fields: true
+                  properties:
+                    enabled: {type: boolean, default: false}
+            gateway:
+              type: object
+              default: {}
+              x-kubernetes-preserve-unknown-fields: true
+              properties:
+                enabled: {type: boolean, default: true}
+            gatewayClass:
+              type: object
+              default: {}
+              x-kubernetes-preserve-unknown-fields: true
+              properties:
+                enabled: {type: boolean, default: true}
+                name: {type: string, default: traefik}
+            service:
+              type: object
+              default: {}
+              x-kubernetes-preserve-unknown-fields: true
+              properties:
+                spec:
+                  type: object
+                  default: {}
+                  x-kubernetes-preserve-unknown-fields: true
+                  properties:
+                    type: {type: string, default: LoadBalancer}
+            resources:
+              type: object
+              default: {}
+              x-kubernetes-preserve-unknown-fields: true
+              properties:
+                requests:
+                  type: object
+                  default: {}
+                  x-kubernetes-preserve-unknown-fields: true
+                  properties:
+                    cpu: {x-kubernetes-int-or-string: true, default: 100m}
+                    memory: {x-kubernetes-int-or-string: true, default: 128Mi}
+                limits:
+                  type: object
+                  default: {}
+                  x-kubernetes-preserve-unknown-fields: true
+                  properties:
+                    memory: {x-kubernetes-int-or-string: true, default: 512Mi}
+  addonInstallPermission:
+    accessPolicies:
+      - order: 0
+        rules:
+          - apiGroups: [""]
+            resources: [configmaps]
+            verbs: [get, create, patch, update, delete]
+  templateOutputResources:
+    - targetClusterOutput:
+        apiVersion: v1
+        kind: Secret
+        name: '{{.Cluster.name}}-{{.Addon.name}}-values'
+        namespace: vmware-system-helm
+        referenceType: ValuesRef
+        scope: Namespace
+      template: |-
+        stringData:
+          values.yaml: |
+        {{- if .Values }}
+        {{- if index .Values "helmValues" }}
+        {{ index .Values "helmValues" | toYaml | indent 4 }}
+        {{- else }}
+            {}
+        {{- end }}
+        {{- else }}
+            {}
+        {{- end }}
+    - supervisorNamespaceOutput:
+        apiVersion: v1
+        kind: ConfigMap
+        name: '{{.Cluster.name}}-{{.Addon.name}}-options'
+        referenceType: Direct
+      template: |-
+        data:
+        {{- if .Values }}
+        {{- if index .Values "helmOptions" }}
+        {{- range $key, $value := index .Values "helmOptions" }}
+        {{- if kindIs "map" $value }}
+        {{- range $subkey, $subvalue := $value }}
+          {{ $key }}.{{ $subkey }}: {{ if kindIs "bool" $subvalue }}{{ printf "%v" $subvalue | quote }}{{ else }}{{ $subvalue | quote }}{{ end }}
+        {{- end }}
+        {{- else }}
+          {{ $key }}: {{ if kindIs "bool" $value }}{{ printf "%v" $value | quote }}{{ else }}{{ $value | quote }}{{ end }}
+        {{- end }}
+        {{- end }}
+        {{- end }}
+        {{- end }}
