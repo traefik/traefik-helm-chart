@@ -34,9 +34,9 @@ The Helm chart lives entirely in `traefik/`. Key directories:
 - `traefik/templates/_service.tpl` — shared service spec
 - `traefik/templates/_helpers.tpl` — common helper functions
 - `traefik/templates/requirements.yaml` — builds Traefik CLI args, ports, env from values
-- `traefik/crds/` — CRD files (traefik.io_*, hub.traefik.io_*, gateway-standard-install.yaml)
+- `traefik/crds/` — CRD files (traefik.io_*, hub.traefik.io_*). Gateway API CRDs are not included (#1850)
 - `traefik/tests/` — helm-unittest test files (`*_test.yaml`) + snapshots + test values
-- `traefik/values.yaml` — 1570-line canonical values file
+- `traefik/values.yaml` — canonical values file
 - `traefik/values.schema.json` — auto-generated JSON schema, never edit manually
 
 Traefik can run as a `Deployment` or `DaemonSet` — controlled by `deployment.kind`. The pod template is shared between both via `_podtemplate.tpl`.
