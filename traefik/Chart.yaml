@@ -2,7 +2,7 @@ apiVersion: v2
 name: traefik
 description: A Traefik based Kubernetes ingress controller
 type: application
-version: 43.0.0
+version: 43.0.1
 # renovate: image=traefik
 appVersion: v3.8.0
 kubeVersion: '>=1.30.0-0'
@@ -25,10 +25,17 @@ annotations:
   traefik.io/proxy-min-version: v3.7.0
   traefik.io/proxy-max-version: v3.8.0
   traefik.io/hub-min-version: v3.21.0
-  traefik.io/hub-max-version: v3.21.13
+  traefik.io/hub-max-version: v3.21.14
   artifacthub.io/changes: |
+    - kind: fixed
+      description: "fix(servicemonitor): only set jobLabel when configured"
+    - kind: fixed
+      description: "fix(rbac): only allow reading pods in the release namespace"
+    - kind: fixed
+      description: "fix(pdb): fail when minAvailable and maxUnavailable are both set"
+    - kind: added
+      description: "feat(hub): support traefik hub v3.21.14"
+    - kind: added
+      description: "feat(CRDs): update Traefik Hub to v1.37.0"
     - kind: changed
-      description: "This is a major release with breaking changes. Read the upgrade notes before upgrading."
-      links:
-        - name: Upgrade Notes
-          url: https://github.com/traefik/traefik-helm-chart/releases/tag/v43.0.0
+      description: "ci(renovate): stop updating test files"
