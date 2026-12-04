@@ -1,0 +1,116 @@
+suite: Gateway provider autoDetect
+templates:
+  - deployment.yaml
+  - gateway.yaml
+  - gatewayclass.yaml
+  - rbac/clusterrole.yaml
+set:
+  providers:
+    kubernetesGateway:
+      enabled: true
+      autoDetect: true
+tests:
+  - it: should keep the Gateway provider off when the cluster does not serve Gateway API
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].args[?(@ =~ /^--providers\.kubernetesgateway/)]
+        template: deployment.yaml
+      - hasDocuments:
+          count: 0
+        template: gateway.yaml
+      - hasDocuments:
+          count: 0
+        template: gatewayclass.yaml
+      - notExists:
+          path: rules[?(@.apiGroups[0] == "gateway.networking.k8s.io")]
+        template: rbac/clusterrole.yaml
+  - it: should turn the Gateway provider on when the cluster serves every resource Proxy v3.8 watches
+    template: deployment.yaml
+    capabilities:
+      apiVersions:
+        - gateway.networking.k8s.io/v1/GatewayClass
+        - gateway.networking.k8s.io/v1/Gateway
+        - gateway.networking.k8s.io/v1/HTTPRoute
+        - gateway.networking.k8s.io/v1/GRPCRoute
+        - gateway.networking.k8s.io/v1/BackendTLSPolicy
+        - gateway.networking.k8s.io/v1/TLSRoute
+        - gateway.networking.k8s.io/v1/ReferenceGrant
+        - gateway.networking.k8s.io/v1/ListenerSet
+        - gateway.networking.k8s.io/v1/TCPRoute
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --providers.kubernetesgateway
+  - it: should keep the Gateway provider off with Proxy v3.8 when TCPRoute is not served at v1
+    template: deployment.yaml
+    capabilities:
+      apiVersions:
+        - gateway.networking.k8s.io/v1/GatewayClass
+        - gateway.networking.k8s.io/v1/Gateway
+        - gateway.networking.k8s.io/v1/HTTPRoute
+        - gateway.networking.k8s.io/v1/GRPCRoute
+        - gateway.networking.k8s.io/v1/BackendTLSPolicy
+        - gateway.networking.k8s.io/v1/TLSRoute
+        - gateway.networking.k8s.io/v1/ReferenceGrant
+        - gateway.networking.k8s.io/v1/ListenerSet
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].args[?(@ =~ /^--providers\.kubernetesgateway/)]
+  - it: should turn the Gateway provider on with Proxy v3.7 when ReferenceGrant is served at v1beta1
+    template: deployment.yaml
+    set:
+      image:
+        tag: v3.7.19
+    capabilities:
+      apiVersions:
+        - gateway.networking.k8s.io/v1/GatewayClass
+        - gateway.networking.k8s.io/v1/Gateway
+        - gateway.networking.k8s.io/v1/HTTPRoute
+        - gateway.networking.k8s.io/v1/GRPCRoute
+        - gateway.networking.k8s.io/v1/BackendTLSPolicy
+        - gateway.networking.k8s.io/v1/TLSRoute
+        - gateway.networking.k8s.io/v1beta1/ReferenceGrant
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --providers.kubernetesgateway
+  - it: should keep the Gateway provider off with Proxy v3.7 and the experimental channel when TCPRoute is not served at v1alpha2
+    template: deployment.yaml
+    set:
+      image:
+        tag: v3.7.19
+      providers:
+        kubernetesGateway:
+          experimentalChannel: true
+    capabilities:
+      apiVersions:
+        - gateway.networking.k8s.io/v1/GatewayClass
+        - gateway.networking.k8s.io/v1/Gateway
+        - gateway.networking.k8s.io/v1/HTTPRoute
+        - gateway.networking.k8s.io/v1/GRPCRoute
+        - gateway.networking.k8s.io/v1/BackendTLSPolicy
+        - gateway.networking.k8s.io/v1/TLSRoute
+        - gateway.networking.k8s.io/v1beta1/ReferenceGrant
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].args[?(@ =~ /^--providers\.kubernetesgateway/)]
+  - it: should keep the Gateway provider off when enabled is false
+    template: deployment.yaml
+    set:
+      providers:
+        kubernetesGateway:
+          enabled: false
+    capabilities:
+      apiVersions:
+        - gateway.networking.k8s.io/v1/GatewayClass
+        - gateway.networking.k8s.io/v1/Gateway
+        - gateway.networking.k8s.io/v1/HTTPRoute
+        - gateway.networking.k8s.io/v1/GRPCRoute
+        - gateway.networking.k8s.io/v1/BackendTLSPolicy
+        - gateway.networking.k8s.io/v1/TLSRoute
+        - gateway.networking.k8s.io/v1/ReferenceGrant
+        - gateway.networking.k8s.io/v1/ListenerSet
+        - gateway.networking.k8s.io/v1/TCPRoute
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].args[?(@ =~ /^--providers\.kubernetesgateway/)]

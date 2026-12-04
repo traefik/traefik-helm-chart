@@ -1,4 +1,4 @@
-{{- if and (.Values.gateway).enabled (.Values.providers.kubernetesGateway).enabled }}
+{{- if and (.Values.gateway).enabled (include "traefik.kubernetesGateway.enabled" .) }}
   {{- if not .Values.gateway.listeners }}
     {{- fail "ERROR: gateway must have at least one listener or should be disabled" }}
   {{- end }}

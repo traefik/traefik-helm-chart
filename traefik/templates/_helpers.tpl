@@ -245,6 +245,32 @@ It requires a dict with "Version" and "Hub".
 
 
 {{/*
+"true" when the Gateway provider is on. With autoDetect, the cluster must also serve every
+Gateway API resource that the Proxy watches: update the list when a Proxy update changes them.
+*/}}
+{{- define "traefik.kubernetesGateway.enabled" -}}
+  {{- $gateway := .Values.providers.kubernetesGateway -}}
+  {{- $served := true -}}
+  {{- if $gateway.autoDetect -}}
+    {{- $resources := list "v1/GatewayClass" "v1/Gateway" "v1/HTTPRoute" "v1/GRPCRoute" "v1/BackendTLSPolicy" "v1/TLSRoute" -}}
+    {{- if semverCompare ">=v3.8.0-0" (include "traefik.proxyVersion" .) -}}
+      {{- $resources = concat $resources (list "v1/ReferenceGrant" "v1/ListenerSet" "v1/TCPRoute") -}}
+    {{- else -}}
+      {{- $resources = append $resources "v1beta1/ReferenceGrant" -}}
+      {{- if $gateway.experimentalChannel -}}
+        {{- $resources = append $resources "v1alpha2/TCPRoute" -}}
+      {{- end -}}
+    {{- end -}}
+    {{- range $resources -}}
+      {{- if not ($.Capabilities.APIVersions.Has (printf "gateway.networking.k8s.io/%s" .)) -}}
+        {{- $served = false -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if and $gateway.enabled $served -}}true{{- end -}}
+{{- end -}}
+
+{{/*
 Gateway API CRD version to install for the effective Proxy version.
 Hub images use the embedded Proxy version resolved by traefik.proxyVersion.
 When the version for the default Proxy changes, review the Gateway provider default in traefik/vks/addon-config-definition.yaml and the Gateway API check in traefik/vks/README.md.
