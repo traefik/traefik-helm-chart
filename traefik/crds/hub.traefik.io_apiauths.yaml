@@ -194,6 +194,11 @@ spec:
                     maxItems: 100
                     minItems: 1
                     type: array
+                  userIdClaim:
+                    description: |-
+                      UserIDClaim is the name of the claim holding the identifier of the user.
+                      This identifier, if provided, will be used in the metrics.
+                    type: string
                 required:
                 - appIdClaim
                 type: object
