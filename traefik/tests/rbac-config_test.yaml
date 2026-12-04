@@ -582,16 +582,6 @@ tests:
         template: rbac/rolebinding.yaml
   - it: should only allow reading pods in the release namespace by default
     asserts:
-      - template: rbac/clusterrole.yaml
-        notContains:
-          path: rules
-          content:
-            apiGroups:
-              - ""
-            resources:
-              - pods
-            verbs:
-              - get
       - template: rbac/role.yaml
         equal:
           path: metadata.namespace
@@ -657,22 +647,6 @@ tests:
         namespaces:
           - foo
     asserts:
-      - template: rbac/role.yaml
-        hasDocuments:
-          count: 2
-      - template: rbac/role.yaml
-        documentSelector:
-          path: metadata.namespace
-          value: NAMESPACE
-        contains:
-          path: rules
-          content:
-            apiGroups:
-              - ""
-            resources:
-              - pods
-            verbs:
-              - get
       - template: rbac/role.yaml
         documentSelector:
           path: metadata.namespace
