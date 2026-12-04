@@ -20,18 +20,13 @@ metadata:
     {{- toYaml . | nindent 4 }}
   {{- end }}
 spec:
-  type: ClusterIP
-  {{- with .Values.metrics.prometheus.service.spec }}
-  {{- toYaml . | nindent 2 }}
-  {{- end }}
-  selector:
-    {{- include "traefik.labelselector" . | nindent 4 }}
+  {{- include "traefik.service-spec" (dict "root" . "service" .Values.metrics.prometheus.service) }}
   ports:
   - port: {{ $port.port }}
     name: metrics
     targetPort: "{{ include "traefik.portreference" .Values.metrics.prometheus.entryPoint }}"
     protocol: TCP
-    {{- if $port.nodePort }}
+    {{- if and $port.nodePort (has ((.Values.metrics.prometheus.service.spec).type) (list "NodePort" "LoadBalancer")) }}
     nodePort: {{ $port.nodePort }}
     {{- end }}
 {{- end }}
