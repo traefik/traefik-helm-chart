@@ -593,7 +593,7 @@
           {{- end }}
           {{- end }}
           {{- with .Values.providers.kubernetesGateway }}
-           {{- if .enabled }}
+           {{- if include "traefik.kubernetesGateway.enabled" $ }}
           - "--providers.kubernetesgateway"
             {{- with .statusAddress }}
              {{- with .ip }}

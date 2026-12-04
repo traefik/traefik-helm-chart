@@ -92,7 +92,7 @@ rules:
       - list
       - watch
   {{- end -}}
-  {{- if (.Values.providers.kubernetesGateway).enabled }}
+  {{- if include "traefik.kubernetesGateway.enabled" . }}
   {{- if semverCompare ">=v3.8.0-0" $version }}
   - apiGroups:
       - certificates.k8s.io

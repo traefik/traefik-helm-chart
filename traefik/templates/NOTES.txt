@@ -169,6 +169,9 @@ Migration example:
 {{- if and (semverCompare "<v3.8.0-0" $version) .Values.providers.kubernetesGateway.experimentalChannel }}
 For TCPRoute on this Proxy version, use experimental-install.yaml instead of standard-install.yaml.
 {{- end }}
+{{- if and .Values.providers.kubernetesGateway.autoDetect (not .Values.rbac.namespaced) (not (include "traefik.kubernetesGateway.enabled" .)) }}
+autoDetect kept the Gateway provider off: this cluster does not serve every Gateway API resource that Traefik {{ $version }} watches. Install or update the CRDs above, then run helm upgrade.
+{{- end }}
 {{- printf "\n" -}}
 {{- end -}}
 
