@@ -405,7 +405,7 @@ Kubernetes: `>=1.30.0-0`
 | metrics.prometheus.serviceMonitor.honorLabels | bool | `false` |  |
 | metrics.prometheus.serviceMonitor.honorTimestamps | bool | `false` |  |
 | metrics.prometheus.serviceMonitor.interval | string | `""` |  |
-| metrics.prometheus.serviceMonitor.jobLabel | string | `""` | Name of a label on the scraped Service whose value is used as the Prometheus job label. Defaults to the Service name. |
+| metrics.prometheus.serviceMonitor.jobLabel | string | `"app.kubernetes.io/name"` | Name of a label on the scraped Service whose value is used as the Prometheus job label. When empty, the Service name is used. |
 | metrics.prometheus.serviceMonitor.metricRelabelings | list | `[]` |  |
 | metrics.prometheus.serviceMonitor.namespace | string | `""` |  |
 | metrics.prometheus.serviceMonitor.namespaceSelector | object | `{}` |  |
