@@ -1,5 +1,50 @@
 # Change Log
 
+## 43.0.1  ![AppVersion: v3.8.0](https://img.shields.io/static/v1?label=AppVersion&message=v3.8.0&color=success&logo=) ![Kubernetes: >=1.30.0-0](https://img.shields.io/static/v1?label=Kubernetes&message=%3E%3D1.30.0-0&color=informational&logo=kubernetes) ![Helm: v3](https://img.shields.io/static/v1?label=Helm&message=v3&color=informational&logo=helm)
+
+**Release date:** 2026-12-04
+
+* fix(servicemonitor): only set jobLabel when configured
+* fix(rbac): only allow reading pods in the release namespace
+* fix(pdb): fail when minAvailable and maxUnavailable are both set
+* feat(hub): :rocket: support traefik hub v3.21.14
+* feat(CRDs): update Traefik Hub to v1.37.0
+* ci(renovate): stop updating test files
+* chore(release): 🚀 publish 43.0.1
+
+**Upgrade Notes**
+
+1. This release includes a CRD update. See chart [UPGRADING](https://github.com/traefik/traefik-helm-chart?tab=readme-ov-file#upgrading) instructions. ([#2132](https://github.com/traefik/traefik-helm-chart/pull/2132))
+2. **PodDisruptionBudget**: setting both `podDisruptionBudget.minAvailable` and `podDisruptionBudget.maxUnavailable` now fails. Keep only one. ([#2140](https://github.com/traefik/traefik-helm-chart/pull/2140))
+
+### Default value changes
+
+```diff
+diff --git a/traefik/values.yaml b/traefik/values.yaml
+index 698525a..8e89351 100644
+--- a/traefik/values.yaml
++++ b/traefik/values.yaml
+@@ -124,7 +124,9 @@ deployment:
+ # @default -- See _values.yaml_
+ podDisruptionBudget:  # @schema additionalProperties: false
+   enabled: false
++  # -- (string/int) Maximum number or percentage of pods that can be unavailable.
+   maxUnavailable:  # @schema type:[string, integer, null];minimum:0
++  # -- (string/int) Minimum number or percentage of pods that must stay available.
+   minAvailable:    # @schema type:[string, integer, null];minimum:0
+   # -- Set [unhealthy pod eviction policy](https://kubernetes.io/docs/tasks/run-application/configure-pdb/#unhealthy-pod-eviction-policy). When unset, Kubernetes uses IfHealthyBudget.
+   unhealthyPodEvictionPolicy:  # @schema enum:[IfHealthyBudget, AlwaysAllow, null]; type:[string, null]
+@@ -721,6 +723,7 @@ metrics:
+       apiVersion: "monitoring.coreos.com/v1"
+       metricRelabelings: []
+       relabelings: []
++      # -- Name of a label on the scraped Service whose value is used as the Prometheus job label. Defaults to the Service name.
+       jobLabel: ""
+       interval: ""
+       honorLabels: false
+```
+
+
 ## 43.0.0  ![AppVersion: v3.8.0](https://img.shields.io/static/v1?label=AppVersion&message=v3.8.0&color=success&logo=) ![Kubernetes: >=1.30.0-0](https://img.shields.io/static/v1?label=Kubernetes&message=%3E%3D1.30.0-0&color=informational&logo=kubernetes) ![Helm: v3](https://img.shields.io/static/v1?label=Helm&message=v3&color=informational&logo=helm)
 
 **Release date:** 2026-11-24
