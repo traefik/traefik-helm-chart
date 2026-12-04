@@ -2374,6 +2374,7 @@
                                     "type": "string"
                                 },
                                 "jobLabel": {
+                                    "description": "Name of a label on the scraped Service whose value is used as the Prometheus job label. Defaults to the Service name.",
                                     "type": "string"
                                 },
                                 "metricRelabelings": {

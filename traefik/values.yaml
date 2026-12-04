@@ -723,6 +723,7 @@ metrics:
       apiVersion: "monitoring.coreos.com/v1"
       metricRelabelings: []
       relabelings: []
+      # -- Name of a label on the scraped Service whose value is used as the Prometheus job label. Defaults to the Service name.
       jobLabel: ""
       interval: ""
       honorLabels: false
