@@ -14,7 +14,8 @@ providers:
   kubernetesIngress:
     enabled: true
   kubernetesGateway:
-    enabled: false
+    enabled: true
+    autoDetect: true
 gateway:
   enabled: true
 gatewayClass:

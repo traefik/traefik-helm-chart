@@ -79,7 +79,8 @@ spec:
                   default: {}
                   x-kubernetes-preserve-unknown-fields: true
                   properties:
-                    enabled: {type: boolean, default: false}
+                    enabled: {type: boolean, default: true}
+                    autoDetect: {type: boolean, default: true}
             gateway:
               type: object
               default: {}
