@@ -1046,7 +1046,7 @@
                             ]
                         },
                         "crossProviderNamespaces": {
-                            "description": "List of namespaces from which IngressRoute, IngressRouteTCP, IngressRouteUDP, and TraefikService are allowed to declare cross-provider references. Requires traefik v3.7.1+. Set `[\"\"]` to reject all (v3.7.21+, v3.8.1+).",
+                            "description": "List of namespaces from which IngressRoute, IngressRouteTCP, IngressRouteUDP, and TraefikService are allowed to declare cross-provider references. Unset: allow all. `[]`: reject all (v3.7.21+, v3.8.1+). Requires traefik v3.7.1+.",
                             "type": [
                                 "array",
                                 "null"
@@ -1125,7 +1125,7 @@
                             ]
                         },
                         "crossProviderNamespaces": {
-                            "description": "List of namespaces from which Ingresses or Services are allowed to declare Middlewares, TLSOptions, or ServersTransport references. Requires traefik v3.7.1+. Set `[\"\"]` to reject all (v3.7.21+, v3.8.1+).",
+                            "description": "List of namespaces from which Ingresses or Services are allowed to declare Middlewares, TLSOptions, or ServersTransport references. Unset: allow all. `[]`: reject all (v3.7.21+, v3.8.1+). Requires traefik v3.7.1+.",
                             "type": [
                                 "array",
                                 "null"
@@ -1241,7 +1241,7 @@
                             ]
                         },
                         "crossProviderNamespaces": {
-                            "description": "List of namespaces from which Gateway API routes are allowed to declare TraefikService backendRef references. Requires traefik v3.7.1+. Set `[\"\"]` to reject all (v3.7.21+, v3.8.1+).",
+                            "description": "List of namespaces from which Gateway API routes are allowed to declare TraefikService backendRef references. Unset: allow all. `[]`: reject all (v3.7.21+, v3.8.1+). Requires traefik v3.7.1+.",
                             "type": [
                                 "array",
                                 "null"
