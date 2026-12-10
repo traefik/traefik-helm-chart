@@ -1360,9 +1360,12 @@ tlsOptions:
   custom-options:
     labels: {}
     curvePreferences:
+      - X25519MLKEM768
       - CurveP521
       - CurveP384
 ```
+
+Since v3.7.21 and v3.8.1, Traefik warns when `curvePreferences` has no [post-quantum key exchange](https://doc.traefik.io/traefik/security/tls-algorithms/).
 
 ## Use the latest build of Traefik v3 from master
 
