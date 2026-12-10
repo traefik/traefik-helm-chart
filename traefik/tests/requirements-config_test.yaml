@@ -1487,12 +1487,12 @@ tests:
       - failedTemplate:
           errorMessage: "ERROR: podDisruptionBudget.minAvailable and podDisruptionBudget.maxUnavailable cannot be used together."
 
-  - it: should accept podDisruptionBudget.minAvailable with an empty maxUnavailable
+  - it: should accept podDisruptionBudget.minAvailable with a null maxUnavailable
     set:
       podDisruptionBudget:
         enabled: true
         minAvailable: 1
-        maxUnavailable: ""
+        maxUnavailable: null
     asserts:
       - notFailedTemplate: {}
 
