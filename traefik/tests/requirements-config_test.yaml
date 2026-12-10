@@ -611,6 +611,17 @@ tests:
     asserts:
       - failedTemplate:
           errorMessage: "ERROR: providers.kubernetesGateway.qps and .burst are only available for traefik >= v3.7.3."
+  - it: should fail when using plugin fileMapping setting on traefik < 3.8.0
+    set:
+      image.tag: v3.7.21
+      experimental.plugins.demo:
+        moduleName: github.com/traefik/plugindemo
+        version: v0.2.1
+        settings:
+          fileMapping: true
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: experimental.plugins.demo.settings.fileMapping is only available for traefik >= v3.8.0."
   - it: should fail when using kubernetesGateway retryMaxRequestBodyBytes on traefik < 3.8.0
     set:
       image.tag: v3.7.17

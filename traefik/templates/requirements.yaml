@@ -70,6 +70,14 @@
   {{- fail "ERROR: otlp on logs or access logs is an experimental feature and needs experimental.otlpLogs=true." }}
 {{- end }}
 
+{{- range $kind := list "plugins" "localPlugins" }}
+  {{- range $name, $plugin := index $.Values.experimental $kind }}
+    {{- if and (($plugin).settings).fileMapping (semverCompare "<v3.8.0-0" $version) }}
+      {{- fail (printf "ERROR: experimental.%s.%s.settings.fileMapping is only available for traefik >= v3.8.0." $kind $name) }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+
 {{- if and (semverCompare "<v3.7.3-0" $version) .Values.accessLog.fields.queryParameters.defaultMode }}
   {{- fail "ERROR: accesslog.fields.queryParameters.defaultmode is only available for traefik >= v3.7.3." }}
 {{- end }}

@@ -633,3 +633,21 @@ Return a struct of all enabled ports (as yaml string)
  {{- end }}
 {{- toYaml $ports }}
 {{- end -}}
+
+{{/* Plugin settings CLI args. Expects a dict: prefix, settings. */}}
+{{- define "traefik.pluginSettingsArgs" -}}
+  {{- with .settings }}
+    {{- with .envs }}
+          - "--{{ $.prefix }}.settings.envs={{ join "," . }}"
+    {{- end }}
+    {{- with .mounts }}
+          - "--{{ $.prefix }}.settings.mounts={{ join "," . }}"
+    {{- end }}
+    {{- if .useUnsafe }}
+          - "--{{ $.prefix }}.settings.useUnsafe=true"
+    {{- end }}
+    {{- if .fileMapping }}
+          - "--{{ $.prefix }}.settings.fileMapping=true"
+    {{- end }}
+  {{- end }}
+{{- end -}}
