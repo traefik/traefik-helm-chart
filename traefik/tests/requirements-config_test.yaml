@@ -293,6 +293,26 @@ tests:
     asserts:
       - failedTemplate:
           errorMessage: "ERROR: providers.kubernetes{CRD,Ingress,Gateway}.crossProviderNamespaces is only available for traefik >= v3.7.1"
+  - it: should fail when using an empty crossProviderNamespaces on Traefik Proxy v3.8.0
+    set:
+      image.tag: v3.8.0
+      providers.kubernetesIngress.crossProviderNamespaces: []
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: empty crossProviderNamespaces requires traefik v3.7.21+ or v3.8.1+"
+  - it: should fail when using an empty crossProviderNamespaces on Traefik Proxy < v3.7.21
+    set:
+      image.tag: v3.7.20
+      providers.kubernetesCRD.crossProviderNamespaces: []
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: empty crossProviderNamespaces requires traefik v3.7.21+ or v3.8.1+"
+  - it: should not fail when using an empty crossProviderNamespaces on Traefik Proxy v3.7.21
+    set:
+      image.tag: v3.7.21
+      providers.kubernetesCRD.crossProviderNamespaces: []
+    asserts:
+      - notFailedTemplate: {}
   - it: should not fail when using traefik-hub API management with namespaced RBACs
     set:
       image:
