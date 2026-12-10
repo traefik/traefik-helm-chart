@@ -132,6 +132,10 @@
   {{- end }}
 {{- end }}
 
+{{- if and .Values.experimental.defaultRuntimeVersion (semverCompare "<v3.8.0-0" $version) }}
+  {{- fail "ERROR: experimental.defaultRuntimeVersion is only available for traefik >= v3.8.0." }}
+{{- end }}
+
 {{- with .Values.providers.kubernetesGateway }}
   {{- if .enabled }}
     {{- if and .gatewayClass .labelSelector }}
