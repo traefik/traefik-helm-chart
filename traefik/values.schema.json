@@ -3075,6 +3075,10 @@
                 "kubernetesGateway": {
                     "type": "object",
                     "properties": {
+                        "autoDetect": {
+                            "description": "When enabled is true, turn the provider on only if the cluster serves every Gateway API resource that this Traefik version watches. Helm checks on install and upgrade, so run `helm upgrade` after installing the CRDs. `helm template` needs `--api-versions`. The provider stays off with `rbac.namespaced`.",
+                            "type": "boolean"
+                        },
                         "burst": {
                             "description": "Maximum burst of requests to the Kubernetes API server (v3.7.3+). Defaults to 100.",
                             "type": [

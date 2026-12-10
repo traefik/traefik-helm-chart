@@ -7,6 +7,7 @@ templates:
   - ingressclass.yaml
   - gatewayclass.yaml
   - gateway.yaml
+  - rbac/clusterrole.yaml
 values:
   - ./values/vks-addon-defaults.yaml
 tests:
@@ -24,7 +25,7 @@ tests:
               memory: 128Mi
             limits:
               memory: 512Mi
-  - it: should enable the CRD and Ingress providers but not the Gateway provider
+  - it: should enable the CRD and Ingress providers, and not the Gateway provider when the cluster does not serve Gateway API
     template: deployment.yaml
     asserts:
       - contains:
@@ -78,19 +79,30 @@ tests:
       - equal:
           path: metadata.annotations["ingressclass.kubernetes.io/is-default-class"]
           value: "false"
-  - it: should not render Gateway API objects by default
+  - it: should not render Gateway API objects when the cluster does not serve Gateway API
     templates:
       - gatewayclass.yaml
       - gateway.yaml
     asserts:
       - hasDocuments:
           count: 0
-  - it: should render the Gateway API objects once the user enables the provider
-    set:
-      providers:
-        kubernetesGateway:
-          enabled: true
+  - it: should turn the Gateway provider on when the cluster serves every resource Proxy v3.8 watches
+    capabilities:
+      apiVersions: &gatewayAPIv1
+        - gateway.networking.k8s.io/v1/GatewayClass
+        - gateway.networking.k8s.io/v1/Gateway
+        - gateway.networking.k8s.io/v1/HTTPRoute
+        - gateway.networking.k8s.io/v1/GRPCRoute
+        - gateway.networking.k8s.io/v1/BackendTLSPolicy
+        - gateway.networking.k8s.io/v1/TLSRoute
+        - gateway.networking.k8s.io/v1/ReferenceGrant
+        - gateway.networking.k8s.io/v1/ListenerSet
+        - gateway.networking.k8s.io/v1/TCPRoute
     asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --providers.kubernetesgateway
+        template: deployment.yaml
       - equal:
           path: metadata.name
           value: traefik
@@ -99,3 +111,71 @@ tests:
           path: metadata.name
           value: traefik-gateway
         template: gateway.yaml
+      - exists:
+          path: rules[?(@.apiGroups[0] == "gateway.networking.k8s.io")]
+        template: rbac/clusterrole.yaml
+  - it: should keep the Gateway provider off with Gateway API 1.5, where TCPRoute is not served at v1
+    capabilities:
+      apiVersions:
+        - gateway.networking.k8s.io/v1/GatewayClass
+        - gateway.networking.k8s.io/v1/Gateway
+        - gateway.networking.k8s.io/v1/HTTPRoute
+        - gateway.networking.k8s.io/v1/GRPCRoute
+        - gateway.networking.k8s.io/v1/BackendTLSPolicy
+        - gateway.networking.k8s.io/v1/TLSRoute
+        - gateway.networking.k8s.io/v1/ReferenceGrant
+        - gateway.networking.k8s.io/v1/ListenerSet
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].args[?(@ =~ /^--providers\.kubernetesgateway/)]
+        template: deployment.yaml
+      - hasDocuments:
+          count: 0
+        template: gatewayclass.yaml
+      - hasDocuments:
+          count: 0
+        template: gateway.yaml
+  - it: should keep the Gateway provider off when the user sets enabled to false
+    capabilities:
+      apiVersions: *gatewayAPIv1
+    set:
+      providers:
+        kubernetesGateway:
+          enabled: false
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].args[?(@ =~ /^--providers\.kubernetesgateway/)]
+        template: deployment.yaml
+      - hasDocuments:
+          count: 0
+        template: gateway.yaml
+  - it: should render the Gateway API objects when the user turns autoDetect off
+    set:
+      providers:
+        kubernetesGateway:
+          autoDetect: false
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --providers.kubernetesgateway
+        template: deployment.yaml
+      - equal:
+          path: metadata.name
+          value: traefik
+        template: gatewayclass.yaml
+      - equal:
+          path: metadata.name
+          value: traefik-gateway
+        template: gateway.yaml
+  - it: should not fail with namespaced RBAC, and keep the Gateway provider off
+    capabilities:
+      apiVersions: *gatewayAPIv1
+    set:
+      rbac:
+        namespaced: true
+    asserts:
+      - notFailedTemplate: {}
+        template: requirements.yaml
+      - notExists:
+          path: spec.template.spec.containers[0].args[?(@ =~ /^--providers\.kubernetesgateway/)]
+        template: deployment.yaml

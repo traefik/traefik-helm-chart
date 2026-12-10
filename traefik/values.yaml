@@ -384,6 +384,10 @@ providers:
   kubernetesGateway:
     # -- Enable Traefik Gateway provider for Gateway API
     enabled: false
+    # -- When enabled is true, turn the provider on only if the cluster serves every Gateway API resource that this Traefik version watches.
+    # Helm checks on install and upgrade, so run `helm upgrade` after installing the CRDs. `helm template` needs `--api-versions`.
+    # The provider stays off with `rbac.namespaced`.
+    autoDetect: false
     # -- List of namespaces from which Gateway API routes are allowed to declare TraefikService backendRef references. Requires traefik v3.7.1+.
     crossProviderNamespaces: []
     # -- Toggles support for Experimental Channel resources. Required for TCPRoute before Proxy v3.8.

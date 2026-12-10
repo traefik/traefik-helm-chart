@@ -1,0 +1,178 @@
+suite: Gateway provider autoDetect
+templates:
+  - deployment.yaml
+  - gateway.yaml
+  - gatewayclass.yaml
+  - rbac/clusterrole.yaml
+  - requirements.yaml
+  - NOTES.txt
+set:
+  providers:
+    kubernetesGateway:
+      enabled: true
+      autoDetect: true
+tests:
+  - it: should keep the Gateway provider off when the cluster does not serve Gateway API
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].args[?(@ =~ /^--providers\.kubernetesgateway/)]
+        template: deployment.yaml
+      - hasDocuments:
+          count: 0
+        template: gateway.yaml
+      - hasDocuments:
+          count: 0
+        template: gatewayclass.yaml
+      - notExists:
+          path: rules[?(@.apiGroups[0] == "gateway.networking.k8s.io")]
+        template: rbac/clusterrole.yaml
+  - it: should turn the Gateway provider on when the cluster serves every resource Proxy v3.8 watches
+    template: deployment.yaml
+    capabilities:
+      apiVersions:
+        - gateway.networking.k8s.io/v1/GatewayClass
+        - gateway.networking.k8s.io/v1/Gateway
+        - gateway.networking.k8s.io/v1/HTTPRoute
+        - gateway.networking.k8s.io/v1/GRPCRoute
+        - gateway.networking.k8s.io/v1/BackendTLSPolicy
+        - gateway.networking.k8s.io/v1/TLSRoute
+        - gateway.networking.k8s.io/v1/ReferenceGrant
+        - gateway.networking.k8s.io/v1/ListenerSet
+        - gateway.networking.k8s.io/v1/TCPRoute
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --providers.kubernetesgateway
+  - it: should keep the Gateway provider off with Proxy v3.8 when TCPRoute is not served at v1
+    template: deployment.yaml
+    capabilities:
+      apiVersions:
+        - gateway.networking.k8s.io/v1/GatewayClass
+        - gateway.networking.k8s.io/v1/Gateway
+        - gateway.networking.k8s.io/v1/HTTPRoute
+        - gateway.networking.k8s.io/v1/GRPCRoute
+        - gateway.networking.k8s.io/v1/BackendTLSPolicy
+        - gateway.networking.k8s.io/v1/TLSRoute
+        - gateway.networking.k8s.io/v1/ReferenceGrant
+        - gateway.networking.k8s.io/v1/ListenerSet
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].args[?(@ =~ /^--providers\.kubernetesgateway/)]
+  - it: should turn the Gateway provider on with Proxy v3.7 when ReferenceGrant is served at v1beta1
+    template: deployment.yaml
+    set:
+      image:
+        tag: v3.7.19
+    capabilities:
+      apiVersions:
+        - gateway.networking.k8s.io/v1/GatewayClass
+        - gateway.networking.k8s.io/v1/Gateway
+        - gateway.networking.k8s.io/v1/HTTPRoute
+        - gateway.networking.k8s.io/v1/GRPCRoute
+        - gateway.networking.k8s.io/v1/BackendTLSPolicy
+        - gateway.networking.k8s.io/v1/TLSRoute
+        - gateway.networking.k8s.io/v1beta1/ReferenceGrant
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --providers.kubernetesgateway
+  - it: should keep the Gateway provider off with Proxy v3.7 and the experimental channel when TCPRoute is not served at v1alpha2
+    template: deployment.yaml
+    set:
+      image:
+        tag: v3.7.19
+      providers:
+        kubernetesGateway:
+          experimentalChannel: true
+    capabilities:
+      apiVersions:
+        - gateway.networking.k8s.io/v1/GatewayClass
+        - gateway.networking.k8s.io/v1/Gateway
+        - gateway.networking.k8s.io/v1/HTTPRoute
+        - gateway.networking.k8s.io/v1/GRPCRoute
+        - gateway.networking.k8s.io/v1/BackendTLSPolicy
+        - gateway.networking.k8s.io/v1/TLSRoute
+        - gateway.networking.k8s.io/v1beta1/ReferenceGrant
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].args[?(@ =~ /^--providers\.kubernetesgateway/)]
+  - it: should keep the Gateway provider off when enabled is false
+    template: deployment.yaml
+    set:
+      providers:
+        kubernetesGateway:
+          enabled: false
+    capabilities:
+      apiVersions:
+        - gateway.networking.k8s.io/v1/GatewayClass
+        - gateway.networking.k8s.io/v1/Gateway
+        - gateway.networking.k8s.io/v1/HTTPRoute
+        - gateway.networking.k8s.io/v1/GRPCRoute
+        - gateway.networking.k8s.io/v1/BackendTLSPolicy
+        - gateway.networking.k8s.io/v1/TLSRoute
+        - gateway.networking.k8s.io/v1/ReferenceGrant
+        - gateway.networking.k8s.io/v1/ListenerSet
+        - gateway.networking.k8s.io/v1/TCPRoute
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].args[?(@ =~ /^--providers\.kubernetesgateway/)]
+  - it: should not fail with namespaced RBAC, and keep the Gateway provider off
+    capabilities:
+      apiVersions:
+        - gateway.networking.k8s.io/v1/GatewayClass
+        - gateway.networking.k8s.io/v1/Gateway
+        - gateway.networking.k8s.io/v1/HTTPRoute
+        - gateway.networking.k8s.io/v1/GRPCRoute
+        - gateway.networking.k8s.io/v1/BackendTLSPolicy
+        - gateway.networking.k8s.io/v1/TLSRoute
+        - gateway.networking.k8s.io/v1/ReferenceGrant
+        - gateway.networking.k8s.io/v1/ListenerSet
+        - gateway.networking.k8s.io/v1/TCPRoute
+    set:
+      rbac:
+        namespaced: true
+    asserts:
+      - notFailedTemplate: {}
+        template: requirements.yaml
+      - notExists:
+          path: spec.template.spec.containers[0].args[?(@ =~ /^--providers\.kubernetesgateway/)]
+        template: deployment.yaml
+  - it: should still fail with namespaced RBAC when autoDetect is off
+    template: requirements.yaml
+    set:
+      rbac:
+        namespaced: true
+      providers:
+        kubernetesGateway:
+          autoDetect: false
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: Kubernetes Gateway provider requires ClusterRole. RBAC cannot be namespaced."
+  - it: should not check defaultScope while the Gateway provider stays off
+    template: requirements.yaml
+    set:
+      gateway:
+        defaultScope: All
+    asserts:
+      - notFailedTemplate: {}
+  - it: should say in NOTES that the Gateway provider stays off until the cluster serves Gateway API
+    template: NOTES.txt
+    asserts:
+      - matchRegexRaw:
+          pattern: "autoDetect kept the Gateway provider off: this cluster does not serve every Gateway API resource that Traefik v3\\.[0-9]+\\.[0-9]+ watches\\. Install or update the CRDs above, then run helm upgrade\\."
+  - it: should not add the autoDetect line to NOTES when the Gateway provider is on
+    template: NOTES.txt
+    capabilities:
+      apiVersions:
+        - gateway.networking.k8s.io/v1/GatewayClass
+        - gateway.networking.k8s.io/v1/Gateway
+        - gateway.networking.k8s.io/v1/HTTPRoute
+        - gateway.networking.k8s.io/v1/GRPCRoute
+        - gateway.networking.k8s.io/v1/BackendTLSPolicy
+        - gateway.networking.k8s.io/v1/TLSRoute
+        - gateway.networking.k8s.io/v1/ReferenceGrant
+        - gateway.networking.k8s.io/v1/ListenerSet
+        - gateway.networking.k8s.io/v1/TCPRoute
+    asserts:
+      - notMatchRegexRaw:
+          pattern: autoDetect kept the Gateway provider off
