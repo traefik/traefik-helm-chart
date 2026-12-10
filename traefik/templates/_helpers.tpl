@@ -615,13 +615,6 @@ A driver is what enables transparency logs, so this doubles as the feature switc
 {{- end -}}
 
 {{/*
-Return "true" when a value is set: not nil and not an empty string. 0 counts as set.
-*/}}
-{{- define "traefik.isSet" -}}
-{{- if and (ne . nil) (ne (toString .) "") -}}true{{- end -}}
-{{- end -}}
-
-{{/*
 Return a struct of all enabled ports (as yaml string)
 */}}
 {{- define "traefik.enabledPorts" }}

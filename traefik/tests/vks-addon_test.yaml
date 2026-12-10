@@ -56,7 +56,7 @@ tests:
     set:
       podDisruptionBudget:
         minAvailable: 1
-        maxUnavailable: ""
+        maxUnavailable: null
     asserts:
       - equal:
           path: spec.minAvailable

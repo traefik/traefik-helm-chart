@@ -43,7 +43,7 @@ VKS applies a default again when its key is removed from the AddonConfig, so the
 
 - `deployment.replicas` (`2`). Set it to `1` before you configure ACME, through `certificatesResolvers` or ACME arguments, or turn on `persistence`: with two replicas, ACME runs two accounts, and the second pod cannot mount a ReadWriteOnce volume. With `autoscaling.enabled: true`, the chart leaves the replica count to the HorizontalPodAutoscaler. Another autoscaler, such as KEDA, sees its count reset at each Helm upgrade.
 - `resources.requests` and `resources.limits.memory`.
-- `podDisruptionBudget.maxUnavailable` (`1`). To keep a number of pods up instead, set `podDisruptionBudget.minAvailable` and clear this one with `maxUnavailable: ""`: the chart fails when both are set, and VKS treats `null` as a removed key. Keep `minAvailable` below `deployment.replicas`. With one replica, `minAvailable: 1` allows no eviction and blocks node drains during cluster upgrades, so keep the default there.
+- `podDisruptionBudget.maxUnavailable` (`1`). To keep a number of pods up instead, set `podDisruptionBudget.minAvailable` and clear this one with `maxUnavailable: null`: the chart fails when both are set. Keep `minAvailable` below `deployment.replicas`. With one replica, `minAvailable: 1` allows no eviction and blocks node drains during cluster upgrades, so keep the default there.
 
 ### Gateway API
 

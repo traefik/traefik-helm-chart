@@ -48,7 +48,7 @@ spec:
               x-kubernetes-preserve-unknown-fields: true
               properties:
                 enabled: {type: boolean, default: true}
-                maxUnavailable: {x-kubernetes-int-or-string: true, default: 1}
+                maxUnavailable: {x-kubernetes-int-or-string: true, nullable: true, default: 1}
             ingressClass:
               type: object
               default: {}
