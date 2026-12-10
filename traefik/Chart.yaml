@@ -26,7 +26,7 @@ annotations:
   traefik.io/proxy-min-version: v3.7.0
   traefik.io/proxy-max-version: v3.8.1
   traefik.io/hub-min-version: v3.21.0
-  traefik.io/hub-max-version: v3.21.14
+  traefik.io/hub-max-version: v3.21.15
   artifacthub.io/changes: |
     - kind: added
       description: "feat(vks): add the VMware VKS add-on definition"
