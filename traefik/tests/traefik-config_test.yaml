@@ -278,6 +278,26 @@ tests:
       - contains:
           path: spec.template.spec.containers[0].args
           content: "--providers.kubernetesgateway.crossProviderNamespaces=ns4,ns5"
+  - it: should set an empty crossProviderNamespaces to reject all cross-provider references
+    set:
+      providers:
+        kubernetesCRD:
+          crossProviderNamespaces: [""]
+        kubernetesIngress:
+          crossProviderNamespaces: [""]
+        kubernetesGateway:
+          enabled: true
+          crossProviderNamespaces: [""]
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--providers.kubernetescrd.crossProviderNamespaces="
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--providers.kubernetesingress.crossProviderNamespaces="
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--providers.kubernetesgateway.crossProviderNamespaces="
   - it: should not set crossProviderNamespaces by default
     asserts:
       - notContains:
