@@ -1,5 +1,89 @@
 # Change Log
 
+## 43.2.0  ![AppVersion: v3.8.1](https://img.shields.io/static/v1?label=AppVersion&message=v3.8.1&color=success&logo=) ![Kubernetes: >=1.30.0-0](https://img.shields.io/static/v1?label=Kubernetes&message=%3E%3D1.30.0-0&color=informational&logo=kubernetes) ![Helm: v3](https://img.shields.io/static/v1?label=Helm&message=v3&color=informational&logo=helm)
+
+**Release date:** 2026-12-10
+
+* feat(plugins): support experimental.defaultRuntimeVersion
+* feat(plugins): support envs, mounts and fileMapping settings
+* feat(hub): 🚀 support traefik hub v3.21.15
+* feat(deps): update traefik docker tag to v3.8.1
+* feat(CRDs): ✨ add TLS options to ServersTransport and ServersTransportTCP
+* docs(rbac): IngressClass limit with namespaced RBAC
+* docs(providers): document how to reject all cross-provider references
+* docs(gateway): fix ListenerTLSConfig link in values
+* chore(release): 🚀 publish 43.2.0
+* chore(deps): update jnorwood/helm-docs docker tag to v1.15.1
+
+**Upgrade Notes**
+
+1. This release includes a CRD update. See chart [UPGRADING](https://github.com/traefik/traefik-helm-chart?tab=readme-ov-file#upgrading) instructions. ([#2161](https://github.com/traefik/traefik-helm-chart/pull/2161))
+
+### Default value changes
+
+```diff
+diff --git a/traefik/values.yaml b/traefik/values.yaml
+index 8e89351..c851356 100644
+--- a/traefik/values.yaml
++++ b/traefik/values.yaml
+@@ -148,6 +148,8 @@ core:  # @schema additionalProperties: false
+ experimental:
+   # -- Defines whether all plugins must be loaded successfully for Traefik to start
+   abortOnPluginFailure: false
++  # -- Yaegi version (`v1` or `v2`) for plugins whose manifest does not set `runtimeVersion`. Requires traefik v3.8.0+.
++  defaultRuntimeVersion:  # @schema enum:["v1", "v2", null]; type:[string, null]
+   fastProxy:
+     # -- Enables the FastProxy implementation.
+     enabled: false
+@@ -205,7 +207,7 @@ gateway:
+     #   protocol: HTTPS
+     #   # -- Routes are restricted to namespace of the gateway [by default](https://gateway-api.sigs.k8s.io/reference/api-spec/1.7/spec/#fromnamespaces)
+     #   namespacePolicy:
+-    #   # -- Add certificates for TLS or HTTPS protocols. See [GatewayTLSConfig](https://gateway-api.sigs.k8s.io/reference/api-spec/1.7/spec/#gatewaytlsconfig)
++    #   # -- Add certificates for TLS or HTTPS protocols. See [ListenerTLSConfig](https://gateway-api.sigs.k8s.io/reference/api-spec/1.7/spec/#listenertlsconfig)
+     #   certificateRefs:
+     #   # -- TLS behavior for the TLS session initiated by the client. See [TLSModeType](https://gateway-api.sigs.k8s.io/reference/api-spec/1.7/spec/#tlsmodetype).
+     #   mode:
+@@ -327,7 +329,7 @@ providers:
+     allowExternalNameServices: false
+     # -- Allows to return 503 when there are no endpoints available
+     allowEmptyServices: true
+-    # -- List of namespaces from which IngressRoute, IngressRouteTCP, IngressRouteUDP, and TraefikService are allowed to declare cross-provider references. Requires traefik v3.7.1+.
++    # -- List of namespaces from which IngressRoute, IngressRouteTCP, IngressRouteUDP, and TraefikService are allowed to declare cross-provider references. Requires traefik v3.7.1+. Set `[""]` to reject all (v3.7.21+, v3.8.1+).
+     crossProviderNamespaces: []
+     # -- Restricts the namespace where the cluster-wide TLSOption and TLSStore named `default` can be defined. When empty, any namespace is allowed. Requires traefik v3.7.11+.
+     defaultTLSResourcesNamespace: ""
+@@ -350,7 +352,7 @@ providers:
+     allowExternalNameServices: false
+     # -- Allows to return 503 when there are no endpoints available
+     allowEmptyServices: true
+-    # -- List of namespaces from which Ingresses or Services are allowed to declare Middlewares, TLSOptions, or ServersTransport references. Requires traefik v3.7.1+.
++    # -- List of namespaces from which Ingresses or Services are allowed to declare Middlewares, TLSOptions, or ServersTransport references. Requires traefik v3.7.1+. Set `[""]` to reject all (v3.7.21+, v3.8.1+).
+     crossProviderNamespaces: []
+     # -- Only for Traefik v3.0, Deprecated since v3.1. See [upstream documentation](https://doc.traefik.io/traefik/v3.0/providers/kubernetes-ingress/#disableingressclasslookup)
+     disableIngressClassLookup: false
+@@ -384,7 +386,7 @@ providers:
+   kubernetesGateway:
+     # -- Enable Traefik Gateway provider for Gateway API
+     enabled: false
+-    # -- List of namespaces from which Gateway API routes are allowed to declare TraefikService backendRef references. Requires traefik v3.7.1+.
++    # -- List of namespaces from which Gateway API routes are allowed to declare TraefikService backendRef references. Requires traefik v3.7.1+. Set `[""]` to reject all (v3.7.21+, v3.8.1+).
+     crossProviderNamespaces: []
+     # -- Toggles support for Experimental Channel resources. Required for TCPRoute before Proxy v3.8.
+     experimentalChannel: false
+@@ -1266,7 +1268,8 @@ rbac:  # @schema additionalProperties: false
+   # -- When set to true: <br />
+   # 1. It switches respectively the use of `ClusterRole` and `ClusterRoleBinding` to `Role` and `RoleBinding`.<br />
+   # 2. It adds `disableClusterScopeResources` on Ingress and CRD (Kubernetes) providers<br />
+-  # **NOTE**: `IngressClass`, `NodePortLB` and **Gateway** provider cannot be used with namespaced RBAC. <br />
++  # **NOTE**: `NodePortLB` and **Gateway** provider cannot be used with namespaced RBAC. <br />
++  # **NOTE**: Traefik cannot read `IngressClass`, so Ingresses with `spec.ingressClassName` are ignored. With the Ingress provider, use the `kubernetes.io/ingress.class: traefik` annotation instead. <br />
+   # **NOTE**: with Traefik Hub, a cluster-scoped `ValidatingAdmissionPolicy` is deployed by default but can be opt-out. See `hub.restrictSecretTypes`. <br />
+   # See [upstream documentation](https://doc.traefik.io/traefik/reference/install-configuration/providers/kubernetes/kubernetes-ingress/#opt-providers-kubernetesIngress-disableClusterScopeResources) for more details.
+   namespaced: false
+```
+
+
 ## 43.1.0  ![AppVersion: v3.8.0](https://img.shields.io/static/v1?label=AppVersion&message=v3.8.0&color=success&logo=) ![Kubernetes: >=1.30.0-0](https://img.shields.io/static/v1?label=Kubernetes&message=%3E%3D1.30.0-0&color=informational&logo=kubernetes) ![Helm: v3](https://img.shields.io/static/v1?label=Helm&message=v3&color=informational&logo=helm)
 
 **Release date:** 2026-12-04
