@@ -687,6 +687,40 @@ tests:
             persistentVolumeClaim:
               claimName: plugin-storage-pvc
 
+  - it: should allow envs, mounts and fileMapping settings for plugins and localPlugins
+    set:
+      experimental:
+        plugins:
+          demo:
+            moduleName: github.com/traefik/plugindemo
+            version: v0.2.1
+            settings:
+              envs: [FOO, BAR]
+              mounts: [/data, /config:ro]
+              useUnsafe: true
+              fileMapping: true
+        localPlugins:
+          local-demo:
+            moduleName: github.com/traefik/plugindemo
+            mountPath: /plugins-local/src/github.com/traefik/plugindemo
+            type: hostPath
+            hostPath: /plugins-local/src/github.com/traefik/plugindemo
+            settings:
+              envs: [FOO]
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--experimental.plugins.demo.settings.envs=FOO,BAR"
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--experimental.plugins.demo.settings.mounts=/data,/config:ro"
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--experimental.plugins.demo.settings.fileMapping=true"
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--experimental.localPlugins.local-demo.settings.envs=FOO"
+
   - it: should allow useUnsafe option for plugins and localPlugins
     set:
       experimental:

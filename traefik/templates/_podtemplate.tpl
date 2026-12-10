@@ -479,22 +479,14 @@
            {{- if hasKey $plugin "hash" }}
           - "--experimental.plugins.{{ $pluginName }}.hash={{ $plugin.hash }}"
            {{- end }}
-           {{- $settings := (get $plugin "settings") | default dict }}
-           {{- $useUnsafe := (get $settings "useUnsafe") | default false }}
-           {{- if $useUnsafe }}
-          - "--experimental.plugins.{{ $pluginName }}.settings.useUnsafe=true"
-           {{- end }}
+          {{- include "traefik.pluginSettingsArgs" (dict "prefix" (printf "experimental.plugins.%s" $pluginName) "settings" $plugin.settings) }}
           {{- end }}
           {{- range $localPluginName, $localPlugin := .Values.experimental.localPlugins }}
           {{- if not (hasKey $localPlugin "moduleName") }}
             {{- fail  (printf "ERROR: local plugin %s is missing moduleName!" $localPluginName) }}
           {{- end }}
           - "--experimental.localPlugins.{{ $localPluginName }}.moduleName={{ $localPlugin.moduleName }}"
-           {{- $settings := (get $localPlugin "settings") | default dict }}
-           {{- $useUnsafe := (get $settings "useUnsafe") | default false }}
-           {{- if $useUnsafe }}
-          - "--experimental.localPlugins.{{ $localPluginName }}.settings.useUnsafe=true"
-           {{- end }}
+          {{- include "traefik.pluginSettingsArgs" (dict "prefix" (printf "experimental.localPlugins.%s" $localPluginName) "settings" $localPlugin.settings) }}
           {{- end }}
 
           {{- if .Values.experimental.abortOnPluginFailure }}
