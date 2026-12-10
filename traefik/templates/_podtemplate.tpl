@@ -489,6 +489,9 @@
           {{- include "traefik.pluginSettingsArgs" (dict "prefix" (printf "experimental.localPlugins.%s" $localPluginName) "settings" $localPlugin.settings) }}
           {{- end }}
 
+          {{- with .Values.experimental.defaultRuntimeVersion }}
+          - "--experimental.defaultRuntimeVersion={{ . }}"
+          {{- end }}
           {{- if .Values.experimental.abortOnPluginFailure }}
           - "--experimental.abortonpluginfailure={{ .Values.experimental.abortOnPluginFailure }}"
           {{- end }}

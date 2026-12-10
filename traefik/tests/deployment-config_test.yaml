@@ -347,6 +347,18 @@ tests:
       - contains:
           path: spec.template.spec.containers[0].args
           content: "--experimental.abortonpluginfailure=true"
+  - it: should not set experimental.defaultRuntimeVersion by default
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].args[?(@ =~ /^--experimental\.defaultRuntimeVersion/)]
+  - it: should set experimental.defaultRuntimeVersion when configured
+    set:
+      experimental:
+        defaultRuntimeVersion: v2
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--experimental.defaultRuntimeVersion=v2"
   - it: should fail when using obsolete syntax
     set:
       ports:

@@ -148,6 +148,8 @@ core:  # @schema additionalProperties: false
 experimental:
   # -- Defines whether all plugins must be loaded successfully for Traefik to start
   abortOnPluginFailure: false
+  # -- Yaegi version (`v1` or `v2`) for plugins whose manifest does not set `runtimeVersion`. Requires traefik v3.8.0+.
+  defaultRuntimeVersion:  # @schema enum:["v1", "v2", null]; type:[string, null]
   fastProxy:
     # -- Enables the FastProxy implementation.
     enabled: false

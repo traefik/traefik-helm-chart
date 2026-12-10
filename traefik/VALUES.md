@@ -110,6 +110,7 @@ Kubernetes: `>=1.30.0-0`
 | env | list | `[]` | Additional Environment variables to be passed to Traefik's binary |
 | envFrom | list | `[]` | Environment variables to be passed to Traefik's binary from configMaps or secrets |
 | experimental.abortOnPluginFailure | bool | `false` | Defines whether all plugins must be loaded successfully for Traefik to start |
+| experimental.defaultRuntimeVersion | string | `nil` | Yaegi version (`v1` or `v2`) for plugins whose manifest does not set `runtimeVersion`. Requires traefik v3.8.0+. |
 | experimental.fastProxy.debug | bool | `false` | Enable debug mode for the FastProxy implementation. |
 | experimental.fastProxy.enabled | bool | `false` | Enables the FastProxy implementation. |
 | experimental.knative | bool | `false` | Enable Knative provider experimental feature. |

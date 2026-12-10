@@ -622,6 +622,19 @@ tests:
     asserts:
       - failedTemplate:
           errorMessage: "ERROR: experimental.plugins.demo.settings.fileMapping is only available for traefik >= v3.8.0."
+  - it: should fail when using experimental.defaultRuntimeVersion on traefik < 3.8.0
+    set:
+      image.tag: v3.7.21
+      experimental.defaultRuntimeVersion: v2
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: experimental.defaultRuntimeVersion is only available for traefik >= v3.8.0."
+  - it: should not fail when using experimental.defaultRuntimeVersion on traefik >= 3.8.0
+    set:
+      image.tag: v3.8.0
+      experimental.defaultRuntimeVersion: v2
+    asserts:
+      - notFailedTemplate: {}
   - it: should fail when using kubernetesGateway retryMaxRequestBodyBytes on traefik < 3.8.0
     set:
       image.tag: v3.7.17
