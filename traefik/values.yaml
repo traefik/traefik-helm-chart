@@ -327,8 +327,8 @@ providers:
     allowExternalNameServices: false
     # -- Allows to return 503 when there are no endpoints available
     allowEmptyServices: true
-    # -- List of namespaces from which IngressRoute, IngressRouteTCP, IngressRouteUDP, and TraefikService are allowed to declare cross-provider references. Requires traefik v3.7.1+.
-    crossProviderNamespaces: []
+    # -- List of namespaces from which IngressRoute, IngressRouteTCP, IngressRouteUDP, and TraefikService are allowed to declare cross-provider references. Unset: allow all. `[]`: reject all (v3.7.21+, v3.8.1+). Requires traefik v3.7.1+.
+    crossProviderNamespaces:  # @schema type:[array, null]
     # -- Restricts the namespace where the cluster-wide TLSOption and TLSStore named `default` can be defined. When empty, any namespace is allowed. Requires traefik v3.7.11+.
     defaultTLSResourcesNamespace: ""
     # -- When the parameter is set, only resources containing an annotation with the same value are processed. Otherwise, resources missing the annotation, having an empty value, or the value traefik are processed. It will also set required annotation on Dashboard and Healthcheck IngressRoute when enabled.
@@ -350,8 +350,8 @@ providers:
     allowExternalNameServices: false
     # -- Allows to return 503 when there are no endpoints available
     allowEmptyServices: true
-    # -- List of namespaces from which Ingresses or Services are allowed to declare Middlewares, TLSOptions, or ServersTransport references. Requires traefik v3.7.1+.
-    crossProviderNamespaces: []
+    # -- List of namespaces from which Ingresses or Services are allowed to declare Middlewares, TLSOptions, or ServersTransport references. Unset: allow all. `[]`: reject all (v3.7.21+, v3.8.1+). Requires traefik v3.7.1+.
+    crossProviderNamespaces:  # @schema type:[array, null]
     # -- Only for Traefik v3.0, Deprecated since v3.1. See [upstream documentation](https://doc.traefik.io/traefik/v3.0/providers/kubernetes-ingress/#disableingressclasslookup)
     disableIngressClassLookup: false
     # -- When ingressClass is set, only Ingresses containing an annotation with the same value are processed. Otherwise, Ingresses missing the annotation, having an empty value, or the value traefik are processed.
@@ -384,8 +384,8 @@ providers:
   kubernetesGateway:
     # -- Enable Traefik Gateway provider for Gateway API
     enabled: false
-    # -- List of namespaces from which Gateway API routes are allowed to declare TraefikService backendRef references. Requires traefik v3.7.1+.
-    crossProviderNamespaces: []
+    # -- List of namespaces from which Gateway API routes are allowed to declare TraefikService backendRef references. Unset: allow all. `[]`: reject all (v3.7.21+, v3.8.1+). Requires traefik v3.7.1+.
+    crossProviderNamespaces:  # @schema type:[array, null]
     # -- Toggles support for Experimental Channel resources. Required for TCPRoute before Proxy v3.8.
     experimentalChannel: false
     # -- Array of namespaces to watch. If left empty, Traefik watches all namespaces. kubernetesGateway provider requires ClusterRole and as a consequence `rbac.namespaced` is not supported.

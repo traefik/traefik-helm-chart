@@ -3035,8 +3035,11 @@
                             "type": "boolean"
                         },
                         "crossProviderNamespaces": {
-                            "description": "List of namespaces from which IngressRoute, IngressRouteTCP, IngressRouteUDP, and TraefikService are allowed to declare cross-provider references. Requires traefik v3.7.1+.",
-                            "type": "array"
+                            "description": "List of namespaces from which IngressRoute, IngressRouteTCP, IngressRouteUDP, and TraefikService are allowed to declare cross-provider references. Unset: allow all. `[]`: reject all (v3.7.21+, v3.8.1+). Requires traefik v3.7.1+.",
+                            "type": [
+                                "array",
+                                "null"
+                            ]
                         },
                         "defaultTLSResourcesNamespace": {
                             "description": "Restricts the namespace where the cluster-wide TLSOption and TLSStore named `default` can be defined. When empty, any namespace is allowed. Requires traefik v3.7.11+.",
@@ -3083,8 +3086,11 @@
                             ]
                         },
                         "crossProviderNamespaces": {
-                            "description": "List of namespaces from which Gateway API routes are allowed to declare TraefikService backendRef references. Requires traefik v3.7.1+.",
-                            "type": "array"
+                            "description": "List of namespaces from which Gateway API routes are allowed to declare TraefikService backendRef references. Unset: allow all. `[]`: reject all (v3.7.21+, v3.8.1+). Requires traefik v3.7.1+.",
+                            "type": [
+                                "array",
+                                "null"
+                            ]
                         },
                         "enabled": {
                             "description": "Enable Traefik Gateway provider for Gateway API",
@@ -3171,8 +3177,11 @@
                             "type": "boolean"
                         },
                         "crossProviderNamespaces": {
-                            "description": "List of namespaces from which Ingresses or Services are allowed to declare Middlewares, TLSOptions, or ServersTransport references. Requires traefik v3.7.1+.",
-                            "type": "array"
+                            "description": "List of namespaces from which Ingresses or Services are allowed to declare Middlewares, TLSOptions, or ServersTransport references. Unset: allow all. `[]`: reject all (v3.7.21+, v3.8.1+). Requires traefik v3.7.1+.",
+                            "type": [
+                                "array",
+                                "null"
+                            ]
                         },
                         "disableIngressClassLookup": {
                             "description": "Only for Traefik v3.0, Deprecated since v3.1. See [upstream documentation](https://doc.traefik.io/traefik/v3.0/providers/kubernetes-ingress/#disableingressclasslookup)",
