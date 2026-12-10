@@ -2,7 +2,7 @@
 
 IMAGE_CHART_TESTING=quay.io/helmpack/chart-testing:v3.15.0
 IMAGE_HELM_CHANGELOG=ghcr.io/traefik/helm-changelog:v1.0.0
-IMAGE_HELM_DOCS=jnorwood/helm-docs:v1.14.2
+IMAGE_HELM_DOCS=jnorwood/helm-docs:v1.15.1
 
 snapshots:
 	@mkdir -p hub-manager/tests/__snapshot__
