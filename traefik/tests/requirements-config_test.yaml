@@ -1299,6 +1299,16 @@ tests:
       core.strictHTTPServersTransport: true
     asserts:
       - notFailedTemplate: {}
+  - it: should pass when using strictHTTPServersTransport on a non-semver traefik-hub tag
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: latest
+      hub.token: xxx
+      core.strictHTTPServersTransport: true
+    asserts:
+      - notFailedTemplate: {}
   - it: should pass when using strictHTTPServersTransport on traefik-hub v3.22.0-rc.2
     set:
       image:

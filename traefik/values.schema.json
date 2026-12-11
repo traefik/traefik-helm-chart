@@ -346,7 +346,7 @@
                     "type": "string"
                 },
                 "strictHTTPServersTransport": {
-                    "description": "Disables the unsafe fallback to the default TLS configuration for invalid HTTP servers transports: their routers are in error instead. Requires traefik v3.7.22+ or v3.8.2+.",
+                    "description": "Puts routers in error instead of using the default TLS config on invalid servers transports. Requires traefik v3.7.22+ or v3.8.2+.",
                     "type": "boolean"
                 },
                 "strictTLSOptions": {

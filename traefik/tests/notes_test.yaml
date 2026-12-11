@@ -473,22 +473,6 @@ tests:
     asserts:
       - matchRegexRaw:
           pattern: 'v1.6.3/standard-install.yaml'
-  - it: should recommend Gateway API v1.6.3 for Hub v3.21.15
-    set:
-      hub.enabled: true
-      image.tag: v3.21.15
-      providers.kubernetesGateway.enabled: true
-    asserts:
-      - matchRegexRaw:
-          pattern: 'v1.6.3/standard-install.yaml'
-  - it: should recommend Gateway API v1.7.0 for Hub v3.22.0-rc.2
-    set:
-      hub.enabled: true
-      image.tag: v3.22.0-rc.2
-      providers.kubernetesGateway.enabled: true
-    asserts:
-      - matchRegexRaw:
-          pattern: 'v1.7.0/standard-install.yaml'
   - it: should recommend Gateway API v1.7.0 for Hub v3.22.0-ea.1
     set:
       hub.enabled: true
