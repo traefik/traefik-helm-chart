@@ -1241,6 +1241,84 @@ tests:
     asserts:
       - failedTemplate:
           errorMessage: "ERROR: core.strictTLSOptions is only available for traefik >= v3.7.11."
+  - it: should fail when using strictHTTPServersTransport on Traefik Proxy < v3.7.22
+    set:
+      image.tag: v3.7.21
+      core.strictHTTPServersTransport: true
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: core.strictHTTPServersTransport is only available for traefik >= v3.7.22 or >= v3.8.2."
+  - it: should fail when using strictHTTPServersTransport on Traefik Proxy v3.8.1
+    set:
+      image.tag: v3.8.1
+      core.strictHTTPServersTransport: true
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: core.strictHTTPServersTransport is only available for traefik >= v3.7.22 or >= v3.8.2."
+  - it: should fail when using strictHTTPServersTransport on traefik-hub v3.21.14
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: v3.21.14
+      hub.token: xxx
+      core.strictHTTPServersTransport: true
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: core.strictHTTPServersTransport is only available for traefik >= v3.7.22 or >= v3.8.2."
+  - it: should fail when using strictHTTPServersTransport on traefik-hub v3.22.0-rc.1
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: v3.22.0-rc.1
+      hub.token: xxx
+      core.strictHTTPServersTransport: true
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: core.strictHTTPServersTransport is only available for traefik >= v3.7.22 or >= v3.8.2."
+  - it: should pass when using strictHTTPServersTransport on Traefik Proxy v3.7.22
+    set:
+      image.tag: v3.7.22
+      core.strictHTTPServersTransport: true
+    asserts:
+      - notFailedTemplate: {}
+  - it: should pass when using strictHTTPServersTransport on Traefik Proxy v3.8.2
+    set:
+      image.tag: v3.8.2
+      core.strictHTTPServersTransport: true
+    asserts:
+      - notFailedTemplate: {}
+  - it: should pass when using strictHTTPServersTransport on traefik-hub v3.21.15
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: v3.21.15
+      hub.token: xxx
+      core.strictHTTPServersTransport: true
+    asserts:
+      - notFailedTemplate: {}
+  - it: should pass when using strictHTTPServersTransport on a non-semver traefik-hub tag
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: latest
+      hub.token: xxx
+      core.strictHTTPServersTransport: true
+    asserts:
+      - notFailedTemplate: {}
+  - it: should pass when using strictHTTPServersTransport on traefik-hub v3.22.0-rc.2
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: v3.22.0-rc.2
+      hub.token: xxx
+      core.strictHTTPServersTransport: true
+    asserts:
+      - notFailedTemplate: {}
   - it: should pass when using the v3.7.11 CRD naming and TLS options on Traefik Proxy >= v3.7.11
     set:
       image:
