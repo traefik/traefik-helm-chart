@@ -770,6 +770,41 @@ tests:
       serversTransport.forwardingTimeouts.readTimeout: 30s
     asserts:
       - notFailedTemplate: {}
+  - it: should fail when using serversTransport TLS options on traefik < 3.7.22
+    set:
+      image.tag: v3.7.21
+      serversTransport.minVersion: VersionTLS12
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: serversTransport and tcpServersTransport.tls cipherSuites, minVersion, maxVersion and curvePreferences are only available for traefik >= v3.7.22 or >= v3.8.2."
+  - it: should fail when using tcpServersTransport TLS options on traefik v3.8.1
+    set:
+      image.tag: v3.8.1
+      tcpServersTransport.tls.curvePreferences: [X25519MLKEM768]
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: serversTransport and tcpServersTransport.tls cipherSuites, minVersion, maxVersion and curvePreferences are only available for traefik >= v3.7.22 or >= v3.8.2."
+  - it: should not fail when using servers transports TLS options on traefik v3.7.22
+    set:
+      image.tag: v3.7.22
+      serversTransport.cipherSuites: [TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384]
+      tcpServersTransport.tls.maxVersion: VersionTLS13
+    asserts:
+      - notFailedTemplate: {}
+  - it: should not fail when using servers transports TLS options on traefik v3.8.2
+    set:
+      image.tag: v3.8.2
+      serversTransport.minVersion: VersionTLS12
+      tcpServersTransport.tls.cipherSuites: [TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384]
+    asserts:
+      - notFailedTemplate: {}
+  - it: should not fail with empty servers transports TLS options on traefik v3.8.1
+    set:
+      image.tag: v3.8.1
+      serversTransport.cipherSuites: []
+      tcpServersTransport.tls.minVersion: ""
+    asserts:
+      - notFailedTemplate: {}
   - it: should fail when using global aliasHeadersStrategy on traefik v3.7.16
     set:
       image:

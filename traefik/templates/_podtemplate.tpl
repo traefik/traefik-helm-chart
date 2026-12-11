@@ -226,6 +226,20 @@
           - "--serversTransport.forwardingTimeouts.writeTimeout={{ if kindIs "float64" . }}{{ printf "%.0f" . }}{{ else }}{{ . }}{{ end }}"
            {{- end }}
           {{- end }}
+          {{- range $path, $tls := dict "serversTransport" .Values.serversTransport "tcpServersTransport.tls" .Values.tcpServersTransport.tls }}
+           {{- with $tls.cipherSuites }}
+          - "--{{ $path }}.cipherSuites={{ join "," . }}"
+           {{- end }}
+           {{- with $tls.minVersion }}
+          - "--{{ $path }}.minVersion={{ . }}"
+           {{- end }}
+           {{- with $tls.maxVersion }}
+          - "--{{ $path }}.maxVersion={{ . }}"
+           {{- end }}
+           {{- with $tls.curvePreferences }}
+          - "--{{ $path }}.curvePreferences={{ join "," . }}"
+           {{- end }}
+          {{- end }}
           {{- range $name, $config := $enabledPorts }}
             {{- $entryPoints := (empty $config.uplink) | ternary "entryPoints" "hub.uplinkEntryPoints" }}
             {{- $hostIP := "" }}

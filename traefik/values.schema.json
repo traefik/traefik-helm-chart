@@ -3598,6 +3598,14 @@
         "serversTransport": {
             "type": "object",
             "properties": {
+                "cipherSuites": {
+                    "description": "Cipher suites used to contact backend servers. Requires traefik v3.7.22+ or v3.8.2+.",
+                    "type": "array"
+                },
+                "curvePreferences": {
+                    "description": "Key exchanges offered to backend servers. Requires traefik v3.7.22+ or v3.8.2+.",
+                    "type": "array"
+                },
                 "forwardingTimeouts": {
                     "type": "object",
                     "properties": {
@@ -3619,6 +3627,20 @@
                         }
                     },
                     "additionalProperties": false
+                },
+                "maxVersion": {
+                    "description": "Maximum TLS version used to contact backend servers. Requires traefik v3.7.22+ or v3.8.2+.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "minVersion": {
+                    "description": "Minimum TLS version used to contact backend servers. Requires traefik v3.7.22+ or v3.8.2+.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
                 }
             },
             "additionalProperties": false
@@ -3716,6 +3738,40 @@
         "startupProbe": {
             "description": "Define [Startup Probe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/#define-startup-probes)",
             "type": "object"
+        },
+        "tcpServersTransport": {
+            "type": "object",
+            "properties": {
+                "tls": {
+                    "type": "object",
+                    "properties": {
+                        "cipherSuites": {
+                            "description": "Cipher suites used to contact TCP backend servers. Requires traefik v3.7.22+ or v3.8.2+.",
+                            "type": "array"
+                        },
+                        "curvePreferences": {
+                            "description": "Key exchanges offered to TCP backend servers. Requires traefik v3.7.22+ or v3.8.2+.",
+                            "type": "array"
+                        },
+                        "maxVersion": {
+                            "description": "Maximum TLS version used to contact TCP backend servers. Requires traefik v3.7.22+ or v3.8.2+.",
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "minVersion": {
+                            "description": "Minimum TLS version used to contact TCP backend servers. Requires traefik v3.7.22+ or v3.8.2+.",
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    "additionalProperties": false
+                }
+            },
+            "additionalProperties": false
         },
         "tlsOptions": {
             "description": "TLS Options are created as [TLSOption CRDs](https://doc.traefik.io/traefik/reference/routing-configuration/kubernetes/crd/tls/tlsoption/) When using `labelSelector`, you'll need to set labels on tlsOption accordingly. See EXAMPLE.md for details.",

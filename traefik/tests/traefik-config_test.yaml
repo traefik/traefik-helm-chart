@@ -1090,6 +1090,51 @@ tests:
     asserts:
       - notExists:
           path: spec.template.spec.containers[0].args[?(@ =~ /^--serversTransport\.forwardingTimeouts\.(readTimeout|writeTimeout)=/)]
+  - it: should have servers transports TLS options args when specified in values.yaml
+    set:
+      image.tag: v3.8.2
+      serversTransport:
+        cipherSuites: [TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256]
+        minVersion: VersionTLS12
+        maxVersion: VersionTLS13
+        curvePreferences: [X25519MLKEM768, X25519]
+      tcpServersTransport:
+        tls:
+          cipherSuites: [TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384]
+          minVersion: VersionTLS12
+          maxVersion: VersionTLS13
+          curvePreferences: [X25519MLKEM768]
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--serversTransport.cipherSuites=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256"
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--serversTransport.minVersion=VersionTLS12"
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--serversTransport.maxVersion=VersionTLS13"
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--serversTransport.curvePreferences=X25519MLKEM768,X25519"
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--tcpServersTransport.tls.cipherSuites=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--tcpServersTransport.tls.minVersion=VersionTLS12"
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--tcpServersTransport.tls.maxVersion=VersionTLS13"
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--tcpServersTransport.tls.curvePreferences=X25519MLKEM768"
+  - it: should not have servers transports TLS options args by default
+    set:
+      image.tag: v3.8.2
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].args[?(@ =~ /^--(serversTransport|tcpServersTransport\.tls)\.(cipherSuites|minVersion|maxVersion|curvePreferences)/)]
   - it: should have global aliasHeadersStrategy arg when specified in values.yaml
     set:
       image:

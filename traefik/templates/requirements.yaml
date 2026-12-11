@@ -88,6 +88,12 @@
   {{- end }}
 {{- end }}
 
+{{- range $tls := list .Values.serversTransport .Values.tcpServersTransport.tls }}
+  {{- if and (or $tls.cipherSuites $tls.minVersion $tls.maxVersion $tls.curvePreferences) (semverCompare "<v3.7.22-0 || >=v3.8.0-0 <v3.8.2-0" $version) }}
+    {{- fail "ERROR: serversTransport and tcpServersTransport.tls cipherSuites, minVersion, maxVersion and curvePreferences are only available for traefik >= v3.7.22 or >= v3.8.2." }}
+  {{- end }}
+{{- end }}
+
 {{- if and (semverCompare "<v3.7.17-0" $version) .Values.global.aliasHeadersStrategy }}
   {{- fail "ERROR: global.aliasHeadersStrategy is only available for traefik >= v3.7.17." }}
 {{- end }}
