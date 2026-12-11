@@ -951,9 +951,9 @@ serversTransport:
   # -- Cipher suites used to contact backend servers. Requires traefik v3.7.22+ or v3.8.2+.
   cipherSuites: []
   # -- Minimum TLS version used to contact backend servers. Requires traefik v3.7.22+ or v3.8.2+.
-  minVersion:  # @schema type:[string, null]
+  minVersion:  # @schema enum:["VersionTLS10", "VersionTLS11", "VersionTLS12", "VersionTLS13", null]; type:[string, null]
   # -- Maximum TLS version used to contact backend servers. Requires traefik v3.7.22+ or v3.8.2+.
-  maxVersion:  # @schema type:[string, null]
+  maxVersion:  # @schema enum:["VersionTLS10", "VersionTLS11", "VersionTLS12", "VersionTLS13", null]; type:[string, null]
   # -- Key exchanges offered to backend servers. Requires traefik v3.7.22+ or v3.8.2+.
   curvePreferences: []
 
@@ -964,9 +964,9 @@ tcpServersTransport:
     # -- Cipher suites used to contact TCP backend servers. Requires traefik v3.7.22+ or v3.8.2+.
     cipherSuites: []
     # -- Minimum TLS version used to contact TCP backend servers. Requires traefik v3.7.22+ or v3.8.2+.
-    minVersion:  # @schema type:[string, null]
+    minVersion:  # @schema enum:["VersionTLS10", "VersionTLS11", "VersionTLS12", "VersionTLS13", null]; type:[string, null]
     # -- Maximum TLS version used to contact TCP backend servers. Requires traefik v3.7.22+ or v3.8.2+.
-    maxVersion:  # @schema type:[string, null]
+    maxVersion:  # @schema enum:["VersionTLS10", "VersionTLS11", "VersionTLS12", "VersionTLS13", null]; type:[string, null]
     # -- Key exchanges offered to TCP backend servers. Requires traefik v3.7.22+ or v3.8.2+.
     curvePreferences: []
 

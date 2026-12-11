@@ -3633,6 +3633,13 @@
                     "type": [
                         "string",
                         "null"
+                    ],
+                    "enum": [
+                        "VersionTLS10",
+                        "VersionTLS11",
+                        "VersionTLS12",
+                        "VersionTLS13",
+                        null
                     ]
                 },
                 "minVersion": {
@@ -3640,6 +3647,13 @@
                     "type": [
                         "string",
                         "null"
+                    ],
+                    "enum": [
+                        "VersionTLS10",
+                        "VersionTLS11",
+                        "VersionTLS12",
+                        "VersionTLS13",
+                        null
                     ]
                 }
             },
@@ -3758,6 +3772,13 @@
                             "type": [
                                 "string",
                                 "null"
+                            ],
+                            "enum": [
+                                "VersionTLS10",
+                                "VersionTLS11",
+                                "VersionTLS12",
+                                "VersionTLS13",
+                                null
                             ]
                         },
                         "minVersion": {
@@ -3765,6 +3786,13 @@
                             "type": [
                                 "string",
                                 "null"
+                            ],
+                            "enum": [
+                                "VersionTLS10",
+                                "VersionTLS11",
+                                "VersionTLS12",
+                                "VersionTLS13",
+                                null
                             ]
                         }
                     },
