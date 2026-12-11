@@ -166,6 +166,10 @@
   {{- fail "ERROR: core.strictTLSOptions is only available for traefik >= v3.7.11." }}
 {{- end }}
 
+{{- if and .Values.core.strictHTTPServersTransport (semverCompare "<v3.7.22-0 || >=v3.8.0-0 <v3.8.2-0" $version) }}
+  {{- fail "ERROR: core.strictHTTPServersTransport is only available for traefik >= v3.7.22 or >= v3.8.2." }}
+{{- end }}
+
 {{- range $name, $config := $enabledPorts }}
   {{- if and (ne ($config.forwardedHeaders).addXForwardedSchemeHeaders nil) (semverCompare "<v3.8.0-0" $version) }}
     {{- fail "ERROR: forwardedHeaders.addXForwardedSchemeHeaders is only available for traefik >= v3.8.0." }}

@@ -1443,6 +1443,20 @@ tests:
       - notContains:
           path: spec.template.spec.containers[0].args
           content: "--core.strictTLSOptions=true"
+  - it: should set strictHTTPServersTransport when enabled
+    set:
+      image.tag: v3.8.2
+      core.strictHTTPServersTransport: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--core.strictHTTPServersTransport=true"
+  - it: should not set strictHTTPServersTransport by default
+    set:
+      image.tag: v3.8.2
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].args[?(@ =~ /^--core\.strictHTTPServersTransport/)]
 
   - it: should default the Gateway provider to the chart-created GatewayClass on v3.8
     set:

@@ -233,6 +233,10 @@ It requires a dict with "Version" and "Hub".
        {{- $hubProxyVersion = "v3.7.12" }}
      {{- else if semverCompare "<v3.21.7-0" $version }}
        {{- $hubProxyVersion = "v3.7.14" }}
+     {{- else if semverCompare ">=v3.21.15-0 <v3.22.0-0" $version }}
+       {{- $hubProxyVersion = "v3.7.22" }}
+     {{- else if semverCompare ">=v3.22.0-rc.2" $version }}
+       {{- $hubProxyVersion = "v3.8.2" }}
      {{- else if semverCompare ">=v3.22.0-0" $version }}
        {{- $hubProxyVersion = "v3.8.0-rc.1" }}
      {{- end -}}

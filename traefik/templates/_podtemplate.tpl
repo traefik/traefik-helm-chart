@@ -275,6 +275,9 @@
            {{- if .strictTLSOptions }}
           - "--core.strictTLSOptions=true"
            {{- end }}
+           {{- if .strictHTTPServersTransport }}
+          - "--core.strictHTTPServersTransport=true"
+           {{- end }}
           {{- end }}
 
           {{- if .Values.metrics }}
