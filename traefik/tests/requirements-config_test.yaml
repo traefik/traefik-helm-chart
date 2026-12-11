@@ -798,6 +798,50 @@ tests:
       tcpServersTransport.tls.cipherSuites: [TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384]
     asserts:
       - notFailedTemplate: {}
+  - it: should fail when using servers transports TLS options on traefik-hub v3.21.14
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: v3.21.14
+      hub.token: xxx
+      serversTransport.minVersion: VersionTLS12
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: serversTransport and tcpServersTransport.tls cipherSuites, minVersion, maxVersion and curvePreferences are only available for traefik >= v3.7.22 or >= v3.8.2."
+  - it: should fail when using servers transports TLS options on traefik-hub v3.22.0-rc.1
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: v3.22.0-rc.1
+      hub.token: xxx
+      tcpServersTransport.tls.minVersion: VersionTLS12
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: serversTransport and tcpServersTransport.tls cipherSuites, minVersion, maxVersion and curvePreferences are only available for traefik >= v3.7.22 or >= v3.8.2."
+  - it: should not fail when using servers transports TLS options on traefik-hub v3.21.15
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: v3.21.15
+      hub.token: xxx
+      serversTransport.minVersion: VersionTLS12
+      tcpServersTransport.tls.minVersion: VersionTLS12
+    asserts:
+      - notFailedTemplate: {}
+  - it: should not fail when using servers transports TLS options on traefik-hub v3.22.0-rc.2
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: v3.22.0-rc.2
+      hub.token: xxx
+      serversTransport.minVersion: VersionTLS12
+      tcpServersTransport.tls.minVersion: VersionTLS12
+    asserts:
+      - notFailedTemplate: {}
   - it: should fail validation for an invalid serversTransport.minVersion
     set:
       image.tag: v3.8.2
