@@ -770,6 +770,113 @@ tests:
       serversTransport.forwardingTimeouts.readTimeout: 30s
     asserts:
       - notFailedTemplate: {}
+  - it: should fail when using serversTransport TLS options on traefik < 3.7.22
+    set:
+      image.tag: v3.7.21
+      serversTransport.minVersion: VersionTLS12
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: serversTransport and tcpServersTransport.tls cipherSuites, minVersion, maxVersion and curvePreferences are only available for traefik >= v3.7.22 or >= v3.8.2."
+  - it: should fail when using tcpServersTransport TLS options on traefik v3.8.1
+    set:
+      image.tag: v3.8.1
+      tcpServersTransport.tls.curvePreferences: [X25519MLKEM768]
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: serversTransport and tcpServersTransport.tls cipherSuites, minVersion, maxVersion and curvePreferences are only available for traefik >= v3.7.22 or >= v3.8.2."
+  - it: should not fail when using servers transports TLS options on traefik v3.7.22
+    set:
+      image.tag: v3.7.22
+      serversTransport.cipherSuites: [TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384]
+      tcpServersTransport.tls.maxVersion: VersionTLS13
+    asserts:
+      - notFailedTemplate: {}
+  - it: should not fail when using servers transports TLS options on traefik v3.8.2
+    set:
+      image.tag: v3.8.2
+      serversTransport.minVersion: VersionTLS12
+      tcpServersTransport.tls.cipherSuites: [TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384]
+    asserts:
+      - notFailedTemplate: {}
+  - it: should fail when using servers transports TLS options on traefik-hub v3.21.14
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: v3.21.14
+      hub.token: xxx
+      serversTransport.minVersion: VersionTLS12
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: serversTransport and tcpServersTransport.tls cipherSuites, minVersion, maxVersion and curvePreferences are only available for traefik >= v3.7.22 or >= v3.8.2."
+  - it: should fail when using servers transports TLS options on traefik-hub v3.22.0-rc.1
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: v3.22.0-rc.1
+      hub.token: xxx
+      tcpServersTransport.tls.minVersion: VersionTLS12
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: serversTransport and tcpServersTransport.tls cipherSuites, minVersion, maxVersion and curvePreferences are only available for traefik >= v3.7.22 or >= v3.8.2."
+  - it: should not fail when using servers transports TLS options on traefik-hub v3.21.15
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: v3.21.15
+      hub.token: xxx
+      serversTransport.minVersion: VersionTLS12
+      tcpServersTransport.tls.minVersion: VersionTLS12
+    asserts:
+      - notFailedTemplate: {}
+  - it: should not fail when using servers transports TLS options on traefik-hub v3.22.0-rc.2
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: v3.22.0-rc.2
+      hub.token: xxx
+      serversTransport.minVersion: VersionTLS12
+      tcpServersTransport.tls.minVersion: VersionTLS12
+    asserts:
+      - notFailedTemplate: {}
+  - it: should fail validation for an invalid serversTransport.minVersion
+    set:
+      image.tag: v3.8.2
+      serversTransport.minVersion: TLS1.2
+    asserts:
+      - failedTemplate:
+          errorPattern: "serversTransport/minVersion.*value must be one of"
+  - it: should fail validation for an invalid serversTransport.maxVersion
+    set:
+      image.tag: v3.8.2
+      serversTransport.maxVersion: TLS1.3
+    asserts:
+      - failedTemplate:
+          errorPattern: "serversTransport/maxVersion.*value must be one of"
+  - it: should fail validation for an invalid tcpServersTransport.tls.minVersion
+    set:
+      image.tag: v3.8.2
+      tcpServersTransport.tls.minVersion: TLS1.2
+    asserts:
+      - failedTemplate:
+          errorPattern: "tcpServersTransport/tls/minVersion.*value must be one of"
+  - it: should fail validation for an invalid tcpServersTransport.tls.maxVersion
+    set:
+      image.tag: v3.8.2
+      tcpServersTransport.tls.maxVersion: TLS1.3
+    asserts:
+      - failedTemplate:
+          errorPattern: "tcpServersTransport/tls/maxVersion.*value must be one of"
+  - it: should not fail with empty servers transports TLS options on traefik v3.8.1
+    set:
+      image.tag: v3.8.1
+      serversTransport.cipherSuites: []
+      tcpServersTransport.tls.minVersion: null
+    asserts:
+      - notFailedTemplate: {}
   - it: should fail when using global aliasHeadersStrategy on traefik v3.7.16
     set:
       image:
