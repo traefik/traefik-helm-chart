@@ -143,6 +143,8 @@ core:  # @schema additionalProperties: false
   defaultRuleSyntax: ""
   # -- Disables the unsafe fallback to default TLS options on conflict, mitigating [GHSA-g55h-rg46-x9c5](https://github.com/traefik/traefik/security/advisories/GHSA-g55h-rg46-x9c5). Requires traefik v3.7.11+.
   strictTLSOptions: false
+  # -- Puts routers in error instead of using the default TLS config on invalid servers transports. Requires traefik v3.7.22+ or v3.8.2+.
+  strictHTTPServersTransport: false
 
 # Traefik experimental features
 experimental:
@@ -946,6 +948,27 @@ serversTransport:
     # -- Timeout for transmitting a request to the proxied server (v3.8+). `0` disables it.
     # @default -- 0s
     writeTimeout:
+  # -- Cipher suites used to contact backend servers. Requires traefik v3.7.22+ or v3.8.2+.
+  cipherSuites: []
+  # -- Minimum TLS version used to contact backend servers. Requires traefik v3.7.22+ or v3.8.2+.
+  minVersion:  # @schema enum:["VersionTLS10", "VersionTLS11", "VersionTLS12", "VersionTLS13", null]; type:[string, null]
+  # -- Maximum TLS version used to contact backend servers. Requires traefik v3.7.22+ or v3.8.2+.
+  maxVersion:  # @schema enum:["VersionTLS10", "VersionTLS11", "VersionTLS12", "VersionTLS13", null]; type:[string, null]
+  # -- Key exchanges offered to backend servers. Requires traefik v3.7.22+ or v3.8.2+.
+  curvePreferences: []
+
+# @schema additionalProperties: false
+tcpServersTransport:
+  # @schema additionalProperties: false
+  tls:
+    # -- Cipher suites used to contact TCP backend servers. Requires traefik v3.7.22+ or v3.8.2+.
+    cipherSuites: []
+    # -- Minimum TLS version used to contact TCP backend servers. Requires traefik v3.7.22+ or v3.8.2+.
+    minVersion:  # @schema enum:["VersionTLS10", "VersionTLS11", "VersionTLS12", "VersionTLS13", null]; type:[string, null]
+    # -- Maximum TLS version used to contact TCP backend servers. Requires traefik v3.7.22+ or v3.8.2+.
+    maxVersion:  # @schema enum:["VersionTLS10", "VersionTLS11", "VersionTLS12", "VersionTLS13", null]; type:[string, null]
+    # -- Key exchanges offered to TCP backend servers. Requires traefik v3.7.22+ or v3.8.2+.
+    curvePreferences: []
 
 # -- Additional arguments to be passed at Traefik's binary
 # See [CLI Reference](https://docs.traefik.io/reference/static-configuration/cli/)

@@ -77,6 +77,7 @@ Kubernetes: `>=1.30.0-0`
 | certificatesResolvers | object | `{}` | Certificates resolvers configuration. Ref: https://doc.traefik.io/traefik/reference/install-configuration/tls/certificate-resolvers/acme/ See EXAMPLES.md for more details. |
 | commonLabels | object | `{}` | Add additional label to all resources |
 | core.defaultRuleSyntax | string | `""` | Can be used to use globally v2 router syntax. Deprecated since v3.4 /!\. See https://doc.traefik.io/traefik/v3.0/migration/v2-to-v3/#new-v3-syntax-notable-changes |
+| core.strictHTTPServersTransport | bool | `false` | Puts routers in error instead of using the default TLS config on invalid servers transports. Requires traefik v3.7.22+ or v3.8.2+. |
 | core.strictTLSOptions | bool | `false` | Disables the unsafe fallback to default TLS options on conflict, mitigating [GHSA-g55h-rg46-x9c5](https://github.com/traefik/traefik/security/advisories/GHSA-g55h-rg46-x9c5). Requires traefik v3.7.11+. |
 | deployment.additionalContainers | list | `[]` | Additional containers (e.g. for metric offloading sidecars) |
 | deployment.additionalVolumes | list | `[]` | Additional volumes available for use with initContainers and additionalContainers. It supports templating. One can set it with values like name: '{{ .Release.Name }}-config' |
@@ -622,8 +623,12 @@ Kubernetes: `>=1.30.0-0`
 | readinessProbe.timeoutSeconds | int | `2` | The number of seconds to wait for a probe response before considering it as failed. |
 | resources | object | `{}` | [Resources](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/) for `traefik` container. |
 | securityContext | object | See _values.yaml_ | [SecurityContext](https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/pod-v1/#security-context-1) |
+| serversTransport.cipherSuites | list | `[]` | Cipher suites used to contact backend servers. Requires traefik v3.7.22+ or v3.8.2+. |
+| serversTransport.curvePreferences | list | `[]` | Key exchanges offered to backend servers. Requires traefik v3.7.22+ or v3.8.2+. |
 | serversTransport.forwardingTimeouts.readTimeout | string | 0s | Timeout for reading a response from the proxied server (v3.8+). `0` disables it. |
 | serversTransport.forwardingTimeouts.writeTimeout | string | 0s | Timeout for transmitting a request to the proxied server (v3.8+). `0` disables it. |
+| serversTransport.maxVersion | string | `nil` | Maximum TLS version used to contact backend servers. Requires traefik v3.7.22+ or v3.8.2+. |
+| serversTransport.minVersion | string | `nil` | Minimum TLS version used to contact backend servers. Requires traefik v3.7.22+ or v3.8.2+. |
 | service.additionalServices | object | `{}` | Can be used to create multiple Service. See EXAMPLES.md for more details. |
 | service.annotations | object | `{}` | Additional annotations applied to both TCP and UDP services (e.g. for cloud provider specific config) |
 | service.annotationsTCP | object | `{}` | Additional annotations for TCP service only |
@@ -636,6 +641,10 @@ Kubernetes: `>=1.30.0-0`
 | serviceAccount | object | `{"name":""}` | The service account the pods will use to interact with the Kubernetes API |
 | serviceAccountAnnotations | object | `{}` | Additional serviceAccount annotations (e.g. for oidc authentication) |
 | startupProbe | object | `{}` | Define [Startup Probe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/#define-startup-probes) |
+| tcpServersTransport.tls.cipherSuites | list | `[]` | Cipher suites used to contact TCP backend servers. Requires traefik v3.7.22+ or v3.8.2+. |
+| tcpServersTransport.tls.curvePreferences | list | `[]` | Key exchanges offered to TCP backend servers. Requires traefik v3.7.22+ or v3.8.2+. |
+| tcpServersTransport.tls.maxVersion | string | `nil` | Maximum TLS version used to contact TCP backend servers. Requires traefik v3.7.22+ or v3.8.2+. |
+| tcpServersTransport.tls.minVersion | string | `nil` | Minimum TLS version used to contact TCP backend servers. Requires traefik v3.7.22+ or v3.8.2+. |
 | tlsOptions | object | `{}` | TLS Options are created as [TLSOption CRDs](https://doc.traefik.io/traefik/reference/routing-configuration/kubernetes/crd/tls/tlsoption/) When using `labelSelector`, you'll need to set labels on tlsOption accordingly. See EXAMPLE.md for details. |
 | tlsStore | object | `{}` | TLS Store are created as [TLSStore CRDs](https://doc.traefik.io/traefik/reference/routing-configuration/kubernetes/crd/tls/tlsstore/). This is useful if you want to set a default certificate. See EXAMPLE.md for details. |
 | tolerations | list | `[]` | Tolerations allow the scheduler to schedule pods with matching taints. |
