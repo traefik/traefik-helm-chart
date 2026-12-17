@@ -4,7 +4,7 @@ description: A Traefik based Kubernetes ingress controller
 type: application
 version: 43.3.0
 # renovate: image=traefik
-appVersion: v3.8.2
+appVersion: v3.8.3
 kubeVersion: '>=1.30.0-0'
 keywords:
   - traefik
@@ -24,7 +24,7 @@ icon: https://raw.githubusercontent.com/traefik/traefik/master/docs/content/asse
 annotations:
   addons.kubernetes.vmware.com/addon-config-definition: H4sIAAAAAAACA+VYS2/bOBC+51cQRhe5WNo8usBCwB7aGOgG2G6DtJuiKPZAS2Oba4lk+XBiOP7vOyRlPWwprZ09JNlcYg3n8Q3nI6UZKtkNKM0ETwjNMsF1PLdjUBwM6HhR3FIFcSqKnxenNJczeno0ZzxLyBuneyH4hE1HMGGcGXRxVIChGTU0OSKE0wISYhTF5Xn8+jw+j09KsZY0xbXgPdJLbaCIFnMdSTvOWXqkJaTOhU5nUHhnhAgJ/M3V5c35x4aQELOU6EmM/4HUlCKpUFcZBnqjRMgM8uKDdBgbQkIy0KliXp6QkI1V1D2SiVDEzID8jpbXkAPVQBRoYVUKDQ8d8YPjCbW5Schq3ZB2IXN/jGtD87wt/GF0G3NCU1+EtpMegP0gHwLq/lIF1MCfVRl3FLaAf54BIkW4ojT1wA1VUzA1GwibEGZIJkATLgyBO6ZNh+uQzlgIrAjvDF3mZJSF1nqI2Iu7hflTJ0LukU8taEPS3CJrFbnF1KAuRTqjypBbhtUYw6YwkHXWRBvF+PSoF78/OC0G39DcwgMERkiiCEAWXtVtuqTa/3cYPbxD2XsX1TdDJPEsgFpAZPmci1seTRjkmd7Z9z4mZSBzsSyAm+S/IOxB2L7HdIUYWUrRcBVAMW5gCmpYAzlrA5EiGzGtrC/IW5shgZ5uesDpGLlZZVceqmH7DK137Ap69xenC8pyZ4/mLXS4R5FQUSB3cNHweLreuvimmIy+yJGjL2+jmB4FhZBfv/mE5rrDPrxBV83bYrhzQWwRUIkFy/CF/nR3s3Z5cT1Keq/4TqgPw30U5O/BfgwRakiXgfD/t7Tf4Wv/li5fWtod53banenzvszKpF7oNX3ANevwst1vyKezF5sO6vmctoCsrwp/CJq9pTnlKag2tE1Ppp/yd+Q31zM8s1s/lXbPb7uTk2Ld6aqAQqjlnt7Ofn3Pdt3lrGDPbScPSf+X07OQvh/KXIZG8gpUwbQf1vhANEXe6yuBXUojeESEwk/AhJxUaJTN2+AiQiV7p4SVmNbXweDvnjNFvqZ+7lBQqds6C1Bjt44tzrBs7IfYa5p0NiRWZv4xgxxTdXYGCpmj7IM10prr9pmNyl77IvTUQadGSxsjqsVpJQ5zqI+Aset6h7v8eLWKS2exk6zXEUr8yGrzHPrj45Zh51jK9d31PsIE2328hD55soV+/BomlYJOhVuopgybKVWZfkLuo1rXV35UjsuqffU+4yUtctSuFlaryI1I4hCSrNfbK7gbcFetD+pxwaCt/JDiPTHiCwbGH06LG/J6OxLgF09T5uVbKjx7nFVEtJXuDauFqnZyL1aEYdl7KvcnhghTwuO+mo+Yqi+YzrpmrYoeUrhyUjnY1laUT4G8msNySF55opDkt30cYDi3QZeohid6sHHSHUbbcYiEP6pguxaeVA4TCmP3M9jhU+LpVod0H2SDhrv1GtclHgIzIYOfFs2le/LNClOqlOwpfXcpdDDuR0hYA++B2ofzYZCHI9xH9C9pvaaluhcAAA==
   traefik.io/proxy-min-version: v3.7.0
-  traefik.io/proxy-max-version: v3.8.2
+  traefik.io/proxy-max-version: v3.8.3
   traefik.io/hub-min-version: v3.21.0
   traefik.io/hub-max-version: v3.21.16
   artifacthub.io/changes: |
