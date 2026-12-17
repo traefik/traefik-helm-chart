@@ -26,7 +26,7 @@ annotations:
   traefik.io/proxy-min-version: v3.7.0
   traefik.io/proxy-max-version: v3.8.2
   traefik.io/hub-min-version: v3.21.0
-  traefik.io/hub-max-version: v3.21.15
+  traefik.io/hub-max-version: v3.21.16
   artifacthub.io/changes: |
     - kind: added
       description: "feat(serversTransport): ✨ support TLS options for HTTP and TCP servers transports"
