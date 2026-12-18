@@ -16,6 +16,16 @@ tests:
       - notExists:
           path: metadata.annotations
 
+  - it: pod labels leave out the chart version so chart-only upgrades do not restart pods
+    asserts:
+      - exists:
+          path: metadata.labels["helm.sh/chart"]
+      - notExists:
+          path: spec.template.metadata.labels["helm.sh/chart"]
+      - equal:
+          path: spec.template.metadata.labels["app.kubernetes.io/name"]
+          value: traefik
+
   - it: user annotations are added without losing chart labels
     set:
       deployment.metadata.annotations:

@@ -164,6 +164,8 @@ Args (dict): ctx (root context), key ("deployment" or "daemonset").
 {{- $ctx := .ctx -}}
 {{- $config := include "traefik.mergedConfig" $ctx | fromYaml -}}
 {{- $metadata := include "traefik.objectMeta" (dict "ctx" $ctx) | fromYaml -}}
+{{/* No chart version on pods: a chart-only upgrade must not restart them. */}}
+{{- $_ := unset $metadata.labels "helm.sh/chart" -}}
 {{- $checksum := include "traefik.mergedConfig" $ctx | sha256sum -}}
 {{- $annotations := $metadata.annotations | default dict -}}
 {{- $_ := set $annotations "checksum/config" $checksum -}}
