@@ -29,6 +29,30 @@ Tag portion of an image ref: part after the last ':' in the name segment,
 {{- end -}}
 
 {{/*
+Effective Traefik Proxy version, for version-based defaults. A Hub image maps to
+the Proxy it embeds (keep in sync with the stable chart's traefik.proxyVersionFromHub);
+a non-semver Proxy tag resolves to the chart appVersion.
+*/}}
+{{- define "traefik.proxyVersion" -}}
+{{- $tag := include "traefik.imageTag" (include "traefik.imageName" .) | replace "latest-" "" | replace "experimental-" "" -}}
+{{- $isSemver := regexMatch "^v?[0-9]+\\.[0-9]+\\.[0-9]+" $tag -}}
+{{- if include "traefik.hubEnabled" . -}}
+  {{- $v := "v3.7.22" -}}
+  {{- if $isSemver -}}
+    {{- if semverCompare "<v3.21.1-0" $tag -}}{{- $v = "v3.7.12" -}}
+    {{- else if semverCompare "<v3.21.7-0" $tag -}}{{- $v = "v3.7.14" -}}
+    {{- else if semverCompare "<v3.21.15-0" $tag -}}{{- $v = "v3.7.17" -}}
+    {{- else if semverCompare ">=v3.22.0-0 <v3.22.0-rc.2" $tag -}}{{- $v = "v3.8.0-rc.1" -}}
+    {{- else if semverCompare ">=v3.22.0-rc.2" $tag -}}{{- $v = "v3.8.2" -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $v -}}
+{{- else -}}
+  {{- ternary $tag .Chart.AppVersion $isSemver -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Guarded version context as YAML: {version, tag, min, max, label, isHub, skip}.
 `skip` is true for a digest-pinned ref with no parseable tag (a digest carries no
 version) and for a non-semver Proxy tag, so the guard doesn't guess; a non-semver
