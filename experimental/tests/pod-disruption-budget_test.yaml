@@ -52,3 +52,14 @@ tests:
     asserts:
       - failedTemplate:
           errorMessage: "podDisruptionBudget is enabled but neither spec.maxUnavailable nor spec.minAvailable is set — a PDB requires one"
+
+  - it: fails when both maxUnavailable and minAvailable are set
+    template: validation.yaml
+    set:
+      podDisruptionBudget:
+        spec:
+          maxUnavailable: 0
+          minAvailable: 1
+    asserts:
+      - failedTemplate:
+          errorMessage: "podDisruptionBudget sets both spec.maxUnavailable and spec.minAvailable — a PDB accepts only one"

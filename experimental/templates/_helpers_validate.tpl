@@ -78,13 +78,16 @@ At least one pod controller must be enabled, else the install is inert
 {{- end -}}
 
 {{/*
-A PDB needs one of maxUnavailable / minAvailable; with neither, the API
-server rejects the object.
+A PDB needs exactly one of maxUnavailable / minAvailable; the API server
+rejects the object otherwise.
 */}}
 {{- if kindIs "map" .Values.podDisruptionBudget -}}
   {{- $spec := (.Values.podDisruptionBudget).spec | default dict -}}
   {{- if and (not (hasKey $spec "maxUnavailable")) (not (hasKey $spec "minAvailable")) -}}
     {{- fail "podDisruptionBudget is enabled but neither spec.maxUnavailable nor spec.minAvailable is set — a PDB requires one" -}}
+  {{- end -}}
+  {{- if and (hasKey $spec "maxUnavailable") (hasKey $spec "minAvailable") -}}
+    {{- fail "podDisruptionBudget sets both spec.maxUnavailable and spec.minAvailable — a PDB accepts only one" -}}
   {{- end -}}
 {{- end -}}
 
