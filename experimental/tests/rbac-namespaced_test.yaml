@@ -1,16 +1,28 @@
 suite: RBAC objects (namespaced)
 tests:
-  - it: Role is absent by default
+  - it: a release-namespace Role grants pods get by default
     template: role.yaml
     asserts:
-      - hasDocuments: { count: 0 }
+      - hasDocuments: { count: 1 }
+      - equal:
+          path: metadata.namespace
+          value: NAMESPACE
+      - equal:
+          path: rules
+          value:
+            - apiGroups: [""]
+              resources: [pods]
+              verbs: [get]
 
-  - it: RoleBinding is absent by default
+  - it: a release-namespace RoleBinding is rendered by default
     template: rolebinding.yaml
     asserts:
-      - hasDocuments: { count: 0 }
+      - hasDocuments: { count: 1 }
+      - equal:
+          path: metadata.namespace
+          value: NAMESPACE
 
-  - it: Hub renders a release-namespace Role granting Secret write only
+  - it: Hub adds Secret write to the release-namespace Role
     template: role.yaml
     set:
       traefik.hub: {}
@@ -23,6 +35,9 @@ tests:
       - equal:
           path: rules
           value:
+            - apiGroups: [""]
+              resources: [pods]
+              verbs: [get]
             - apiGroups: [""]
               resources: [secrets]
               verbs: [get, list, watch, create, update, delete]
@@ -60,6 +75,9 @@ tests:
         equal:
           path: rules
           value:
+            - apiGroups: [""]
+              resources: [pods]
+              verbs: [get]
             - apiGroups: [""]
               resources: [secrets]
               verbs: [get, list, watch, create, update, delete]
@@ -105,15 +123,17 @@ tests:
       traefik.providers.kubernetesCRD.namespaces: [my-ns]
       traefik.providers.kubernetesIngress.namespaces: [my-ns]
     asserts:
-      - hasDocuments: { count: 1 }
+      - hasDocuments: { count: 2 }
       - isKind: { of: Role }
       - equal:
           path: metadata.name
           value: RELEASE-NAME-traefik
-      - equal:
+      - documentIndex: 1
+        equal:
           path: metadata.namespace
           value: my-ns
-      - contains:
+      - documentIndex: 1
+        notContains:
           path: rules
           content:
             apiGroups: [""]
@@ -136,7 +156,7 @@ tests:
       roleBinding: {}
       traefik.providers.kubernetesCRD.namespaces: [my-ns]
     asserts:
-      - hasDocuments: { count: 1 }
+      - hasDocuments: { count: 2 }
       - isKind: { of: RoleBinding }
       - equal:
           path: roleRef.kind
@@ -150,7 +170,8 @@ tests:
       - equal:
           path: subjects[0].namespace
           value: NAMESPACE
-      - equal:
+      - documentIndex: 1
+        equal:
           path: metadata.namespace
           value: my-ns
 
@@ -164,7 +185,7 @@ tests:
       roleBinding: {}
       traefik.providers.kubernetesCRD.namespaces: [ns-a, ns-b]
     asserts:
-      - hasDocuments: { count: 2 }
+      - hasDocuments: { count: 3 }
       - lengthEqual:
           path: rules
           count: 1
@@ -190,20 +211,20 @@ tests:
       traefik.providers.kubernetesCRD.namespaces: [ns-a, ns-b]
       traefik.providers.kubernetesIngress.namespaces: [ns-b, ns-c]
     asserts:
-      - hasDocuments: { count: 3 }
+      - hasDocuments: { count: 4 }
       # ns-a: only kubernetesCRD layer (traefik.io CRDs) + core
-      - documentIndex: 0
+      - documentIndex: 1
         equal:
           path: metadata.namespace
           value: ns-a
-      - documentIndex: 0
+      - documentIndex: 1
         contains:
           path: rules
           content:
             apiGroups: [traefik.io]
             resources: [ingressroutes, ingressroutetcps, ingressrouteudps, middlewares, middlewaretcps, serverstransports, serverstransporttcps, tlsoptions, tlsstores, traefikservices]
             verbs: [get, list, watch]
-      - documentIndex: 0
+      - documentIndex: 1
         notContains:
           path: rules
           content:
@@ -211,18 +232,18 @@ tests:
             resources: [ingresses, ingressclasses]
             verbs: [get, list, watch]
       # ns-b: both providers active
-      - documentIndex: 1
+      - documentIndex: 2
         equal:
           path: metadata.namespace
           value: ns-b
-      - documentIndex: 1
+      - documentIndex: 2
         contains:
           path: rules
           content:
             apiGroups: [traefik.io]
             resources: [ingressroutes, ingressroutetcps, ingressrouteudps, middlewares, middlewaretcps, serverstransports, serverstransporttcps, tlsoptions, tlsstores, traefikservices]
             verbs: [get, list, watch]
-      - documentIndex: 1
+      - documentIndex: 2
         contains:
           path: rules
           content:
@@ -230,18 +251,18 @@ tests:
             resources: [ingresses, ingressclasses]
             verbs: [get, list, watch]
       # ns-c: only kubernetesIngress layer
-      - documentIndex: 2
+      - documentIndex: 3
         equal:
           path: metadata.namespace
           value: ns-c
-      - documentIndex: 2
+      - documentIndex: 3
         notContains:
           path: rules
           content:
             apiGroups: [traefik.io]
             resources: [ingressroutes, ingressroutetcps, ingressrouteudps, middlewares, middlewaretcps, serverstransports, serverstransporttcps, tlsoptions, tlsstores, traefikservices]
             verbs: [get, list, watch]
-      - documentIndex: 2
+      - documentIndex: 3
         contains:
           path: rules
           content:

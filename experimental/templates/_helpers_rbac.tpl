@@ -12,12 +12,16 @@ New provider = add a `traefik.rbacXxxRules` define + a branch in `traefik.rbacAs
 - apiGroups: [""]
   resources: [namespaces]
   verbs: [list, watch]
-- apiGroups: [""]
-  resources: [pods]
-  verbs: [get]
 - apiGroups: [discovery.k8s.io]
   resources: [endpointslices]
   verbs: [list, watch]
+{{- end -}}
+
+{{/* Traefik reads its own pod to add Kubernetes attributes to OpenTelemetry resources. */}}
+{{- define "traefik.rbacReleaseNamespaceRules" -}}
+- apiGroups: [""]
+  resources: [pods]
+  verbs: [get]
 {{- end -}}
 
 {{- define "traefik.rbacKubernetesCRDRules" -}}
@@ -46,6 +50,7 @@ New provider = add a `traefik.rbacXxxRules` define + a branch in `traefik.rbacAs
 {{- end -}}
 
 {{- define "traefik.rbacKubernetesGatewayRules" -}}
+{{- $v38 := semverCompare ">=v3.8.0-0" (include "traefik.proxyVersion" .) -}}
 - apiGroups: [gateway.networking.k8s.io]
   resources:
     - gatewayclasses
@@ -57,6 +62,9 @@ New provider = add a `traefik.rbacXxxRules` define + a branch in `traefik.rbacAs
     - udproutes
     - referencegrants
     - backendtlspolicies
+    {{- if $v38 }}
+    - listenersets
+    {{- end }}
   verbs: [get, list, watch]
 - apiGroups: [gateway.networking.k8s.io]
   resources:
@@ -66,7 +74,15 @@ New provider = add a `traefik.rbacXxxRules` define + a branch in `traefik.rbacAs
     - tcproutes/status
     - tlsroutes/status
     - udproutes/status
+    {{- if $v38 }}
+    - listenersets/status
+    {{- end }}
   verbs: [update]
+{{- if $v38 }}
+- apiGroups: [certificates.k8s.io]
+  resources: [clustertrustbundles]
+  verbs: [list, watch]
+{{- end }}
 {{- end -}}
 
 {{/*
@@ -179,7 +195,7 @@ enforced here so the one composer serves both clusterRole and role.
 
 {{/*
 Merges overlapping rules so output is clean when layers grant the same resource
-(e.g. core pods/get + hubAPIManagement pods/list,watch → one pods/[get,list,watch]).
+(e.g. core configmaps/[get,list,watch] + hubAPIManagement configmaps/[create,patch,delete] → one configmaps rule).
 1. Atomise: one entry per resource keyed by (apiGroups,resource,resourceNames,
    nonResourceURLs); same-key atoms union verbs.
 2. Group: atoms sharing (apiGroups,sorted-verbs,resourceNames,nonResourceURLs)
@@ -274,16 +290,14 @@ multiplication in namespaced mode. Returns a YAML list (possibly empty).
 
 {{/*
 Namespaces getting a Role + RoleBinding: provider namespaces when `role` is
-enabled, plus the release namespace when Hub is enabled (Secret write-back).
+enabled, plus always the release namespace (own pod, Hub Secret write-back).
 */}}
 {{- define "traefik.roleNamespaces" -}}
 {{- $namespaces := list -}}
 {{- if kindIs "map" .Values.role -}}
   {{- $namespaces = include "traefik.providerNamespaces" . | fromYamlArray -}}
 {{- end -}}
-{{- if include "traefik.hubEnabled" . -}}
-  {{- $namespaces = append $namespaces (include "traefik.namespace" .) -}}
-{{- end -}}
+{{- $namespaces = append $namespaces (include "traefik.namespace" .) -}}
 {{- $namespaces | uniq | sortAlpha | toYaml -}}
 {{- end -}}
 
@@ -312,7 +326,7 @@ ClusterRole rules — user override (replace wholesale) else assembled cluster-w
 {{/*
 Role rules for one namespace — in provider namespaces, user override (replace
 wholesale, applied identically to every Role) else the layers active for this ns;
-in the release namespace, Hub Secret write-back is always added on top.
+in the release namespace, own-pod read and Hub Secret write-back are added on top.
 */}}
 {{- define "traefik.roleRulesForNamespace" -}}
 {{- $ctx := .ctx -}}
@@ -325,8 +339,12 @@ in the release namespace, Hub Secret write-back is always added on top.
     {{- $rules = include "traefik.rbacAssembledRules" (dict "ctx" $ctx "ns" $ns) | fromYamlArray -}}
   {{- end -}}
 {{- end -}}
-{{- if and (include "traefik.hubEnabled" $ctx) (eq $ns (include "traefik.namespace" $ctx)) -}}
-  {{- include "traefik.rbacMergeRules" (concat $rules (include "traefik.rbacHubSecretRules" $ctx | fromYamlArray)) -}}
+{{- if eq $ns (include "traefik.namespace" $ctx) -}}
+  {{- $rules = concat $rules (include "traefik.rbacReleaseNamespaceRules" $ctx | fromYamlArray) -}}
+  {{- if include "traefik.hubEnabled" $ctx -}}
+    {{- $rules = concat $rules (include "traefik.rbacHubSecretRules" $ctx | fromYamlArray) -}}
+  {{- end -}}
+  {{- include "traefik.rbacMergeRules" $rules -}}
 {{- else -}}
   {{- toYaml $rules -}}
 {{- end -}}

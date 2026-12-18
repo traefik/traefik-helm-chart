@@ -22,6 +22,16 @@ tests:
           path: rules
           content:
             apiGroups: [""]
+            resources: [services, secrets, nodes, configmaps]
+            verbs: [get, list, watch]
+
+  - it: ClusterRole does not read pods cluster-wide (the release namespace Role does)
+    template: clusterrole.yaml
+    asserts:
+      - notContains:
+          path: rules
+          content:
+            apiGroups: [""]
             resources: [pods]
             verbs: [get]
 
@@ -113,9 +123,9 @@ tests:
       - contains:
           path: rules
           content:
-            apiGroups: [""]
-            resources: [pods]
-            verbs: [get]
+            apiGroups: [discovery.k8s.io]
+            resources: [endpointslices]
+            verbs: [list, watch]
 
   - it: enabling kubernetesGateway provider adds the gateway.networking.k8s.io rules
     template: clusterrole.yaml
@@ -126,8 +136,86 @@ tests:
           path: rules
           content:
             apiGroups: [gateway.networking.k8s.io]
+            resources: [gatewayclasses, gateways, httproutes, grpcroutes, tcproutes, tlsroutes, udproutes, referencegrants, backendtlspolicies, listenersets]
+            verbs: [get, list, watch]
+      - contains:
+          path: rules
+          content:
+            apiGroups: [gateway.networking.k8s.io]
+            resources: [gateways/status, httproutes/status, grpcroutes/status, tcproutes/status, tlsroutes/status, udproutes/status, listenersets/status]
+            verbs: [update]
+      - contains:
+          path: rules
+          content:
+            apiGroups: [certificates.k8s.io]
+            resources: [clustertrustbundles]
+            verbs: [list, watch]
+
+  - it: Proxy below v3.8 gets no ListenerSets or ClusterTrustBundles rules
+    template: clusterrole.yaml
+    set:
+      image: docker.io/traefik:v3.7.17
+      traefik.providers.kubernetesGateway: {}
+    asserts:
+      - contains:
+          path: rules
+          content:
+            apiGroups: [gateway.networking.k8s.io]
             resources: [gatewayclasses, gateways, httproutes, grpcroutes, tcproutes, tlsroutes, udproutes, referencegrants, backendtlspolicies]
             verbs: [get, list, watch]
+      - contains:
+          path: rules
+          content:
+            apiGroups: [gateway.networking.k8s.io]
+            resources: [gateways/status, httproutes/status, grpcroutes/status, tcproutes/status, tlsroutes/status, udproutes/status]
+            verbs: [update]
+      - notContains:
+          path: rules
+          content:
+            apiGroups: [certificates.k8s.io]
+            resources: [clustertrustbundles]
+            verbs: [list, watch]
+
+  - it: a non-semver Proxy tag resolves to the chart appVersion (v3.8 rules on)
+    template: clusterrole.yaml
+    set:
+      image: docker.io/traefik:latest
+      traefik.providers.kubernetesGateway: {}
+    asserts:
+      - contains:
+          path: rules
+          content:
+            apiGroups: [certificates.k8s.io]
+            resources: [clustertrustbundles]
+            verbs: [list, watch]
+
+  - it: Hub v3.21 embeds Proxy v3.7 (no v3.8 Gateway rules)
+    template: clusterrole.yaml
+    set:
+      traefik.hub: {}
+      image: ghcr.io/traefik/traefik-hub:v3.21.16
+      traefik.providers.kubernetesGateway: {}
+    asserts:
+      - notContains:
+          path: rules
+          content:
+            apiGroups: [certificates.k8s.io]
+            resources: [clustertrustbundles]
+            verbs: [list, watch]
+
+  - it: Hub v3.22 embeds Proxy v3.8 (v3.8 Gateway rules on)
+    template: clusterrole.yaml
+    set:
+      traefik.hub: {}
+      image: ghcr.io/traefik/traefik-hub:v3.22.0
+      traefik.providers.kubernetesGateway: {}
+    asserts:
+      - contains:
+          path: rules
+          content:
+            apiGroups: [certificates.k8s.io]
+            resources: [clustertrustbundles]
+            verbs: [list, watch]
 
   - it: enabling Hub APIM appends the hub.traefik.io rules to the ClusterRole
     template: clusterrole.yaml
