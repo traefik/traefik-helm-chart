@@ -24,6 +24,8 @@ jobs:
         working-directory: experimental
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: azure/setup-helm@v4
       - name: Install helm-unittest plugin
         # --verify=false: Helm v4 verifies plugins by default, but the
