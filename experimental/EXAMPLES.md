@@ -1307,13 +1307,13 @@ Each registry source requires a base module name (domain) and authentication cre
 This can be achieved this way:
 
 > [!NOTE]
-> The chart requires a Hub image >= v3.19.0 (the version gate rejects older tags). As with
+> The chart requires a Hub image >= v3.21.0 (the version gate rejects older tags). As with
 > any plugin configuration, Traefik builds the plugins into `/plugins-storage` at startup, and
 > the chart's read-only root filesystem means you must add a writable volume there yourself
 > (see [Using plugins](#using-plugins)).
 
 ```yaml
-image: ghcr.io/traefik/traefik-hub:v3.21.6
+image: ghcr.io/traefik/traefik-hub:v3.21.16
 
 traefik:
   hub:
@@ -1386,7 +1386,7 @@ Traefik Hub image:
 ```bash
 mkdir -p keys
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/keys:/keys" \
-  ghcr.io/traefik/traefik-hub:v3.21.6 \
+  ghcr.io/traefik/traefik-hub:v3.21.16 \
   keygen --name my-log --outputDir /keys
 ```
 
@@ -1781,7 +1781,7 @@ spec:
         namespace: flux-system
   values:
     # Your Traefik values here
-    image: docker.io/traefik:v3.6.12
+    image: docker.io/traefik:v3.8.2
 ```
 
 > [!NOTE]
@@ -2862,7 +2862,7 @@ deployment:
             type: RuntimeDefault
         initContainers:
           - name: copy-binary
-            image: traefik:v3.6.12
+            image: traefik:v3.8.2
             command: ["cp", "/usr/local/bin/traefik", "/shared/traefik"]
             volumeMounts:
               - name: traefik-bin

@@ -79,6 +79,25 @@ tests:
       - failedTemplate:
           errorPattern: "supports Traefik Proxy >= "
 
+  - it: a Proxy image below v3.7.0 fails
+    templates:
+      - validation.yaml
+    set:
+      image: docker.io/traefik:v3.6.9
+    asserts:
+      - failedTemplate:
+          errorPattern: "supports Traefik Proxy >= v3.7.0"
+
+  - it: a Hub image below v3.21.0 fails
+    templates:
+      - validation.yaml
+    set:
+      traefik.hub: {}
+      image: ghcr.io/traefik/traefik-hub:v3.20.9
+    asserts:
+      - failedTemplate:
+          errorPattern: "supports Traefik Hub >= v3.21.0"
+
   - it: a major-above-max Hub image fails
     templates:
       - validation.yaml
