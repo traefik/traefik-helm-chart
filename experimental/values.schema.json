@@ -585,6 +585,21 @@
               "properties": {
                 "address": {
                   "type": "string"
+                },
+                "transport": {
+                  "type": "object",
+                  "properties": {
+                    "lifeCycle": {
+                      "type": "object",
+                      "properties": {
+                        "requestAcceptGraceTimeout": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  },
+                  "additionalProperties": true
                 }
               },
               "additionalProperties": true
@@ -600,6 +615,21 @@
                   "properties": {
                     "tls": {
                       "type": "object",
+                      "additionalProperties": true
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "transport": {
+                  "type": "object",
+                  "properties": {
+                    "lifeCycle": {
+                      "type": "object",
+                      "properties": {
+                        "requestAcceptGraceTimeout": {
+                          "type": "string"
+                        }
+                      },
                       "additionalProperties": true
                     }
                   },

@@ -42,11 +42,15 @@ commonAnnotations: {}  # @schema additionalProperties: { type: string }
 traefik:  # @schema additionalProperties:true; type:[object, null]
   entryPoints:
     traefik:   { address: ":8080/tcp" }
-    web:       { address: ":8000/tcp" }
+    web:
+      address: ":8000/tcp"
+      # keep accepting requests while Kubernetes removes the pod from Service endpoints
+      transport: { lifeCycle: { requestAcceptGraceTimeout: 5s } }
     websecure:
       address: ":8443/tcp"
       http:
         tls: {}  # terminate TLS on websecure by default (like the legacy chart)
+      transport: { lifeCycle: { requestAcceptGraceTimeout: 5s } }
     metrics:   { address: ":9100/tcp" }
   providers:
     kubernetesCRD:     { allowEmptyServices: true }

@@ -11,6 +11,18 @@ tests:
           path: stringData["traefik.yaml"]
           pattern: "providers:[\\s\\S]*kubernetesCRD:"
 
+  - it: web and websecure keep accepting requests for 5s on shutdown by default
+    asserts:
+      - matchRegex:
+          path: stringData["traefik.yaml"]
+          pattern: "\\n  web:\\n(    .*\\n)*?        requestAcceptGraceTimeout: 5s"
+      - matchRegex:
+          path: stringData["traefik.yaml"]
+          pattern: "\\n  websecure:\\n(    .*\\n)*?        requestAcceptGraceTimeout: 5s"
+      - notMatchRegex:
+          path: stringData["traefik.yaml"]
+          pattern: "\\n  (traefik|metrics):\\n(    .*\\n)*?        requestAcceptGraceTimeout"
+
   - it: override replaces the default scalar (log.level)
     set:
       traefik.log.level: DEBUG
