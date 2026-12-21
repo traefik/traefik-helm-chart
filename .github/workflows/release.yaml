@@ -16,12 +16,6 @@ jobs:
     secrets: inherit
     with:
       chart: traefik
-      other_chart: hub-manager
-      tag_prefix: v
-      changelog_regexp: '(\\(.+\\))?'
-      package_files: README.md EXAMPLES.md LICENSE
-      static_install: true
-      sync_hub_doc: true
 
   hub-manager:
     uses: ./.github/workflows/release-chart.yaml
@@ -30,8 +24,3 @@ jobs:
     secrets: inherit
     with:
       chart: hub-manager
-      other_chart: traefik
-      tag_prefix: hub-manager_v
-      changelog_regexp: '\\((hub-manager.*)\\)'
-      package_files: LICENSE
-      make_latest: false

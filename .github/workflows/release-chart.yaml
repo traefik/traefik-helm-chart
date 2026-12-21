@@ -5,32 +5,9 @@ on:
   workflow_call:
     inputs:
       chart:
+        description: Chart directory, with its settings in .github/release-charts.yaml
         required: true
         type: string
-      other_chart:
-        description: Chart directory removed before publishing, so that only one chart is pushed
-        required: true
-        type: string
-      tag_prefix:
-        required: true
-        type: string
-      changelog_regexp:
-        required: true
-        type: string
-      package_files:
-        description: Root files copied into the chart before packaging
-        required: true
-        type: string
-      static_install:
-        description: Attach the default static install to the GitHub release
-        type: boolean
-        default: false
-      make_latest:
-        type: boolean
-        default: true
-      sync_hub_doc:
-        type: boolean
-        default: false
 
 permissions: {}
 
@@ -40,23 +17,32 @@ jobs:
     permissions:
       contents: read
     outputs:
-      version: ${{ steps.version.outputs.version }}
-      tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.settings.outputs.version }}
+      tag: ${{ steps.settings.outputs.tag }}
+      tag_prefix: ${{ steps.settings.outputs.tag_prefix }}
+      changelog_regexp: ${{ steps.settings.outputs.changelog_regexp }}
+      package_files: ${{ steps.settings.outputs.package_files }}
+      other_chart: ${{ steps.settings.outputs.other_chart }}
+      static_install: ${{ steps.settings.outputs.static_install }}
+      make_latest: ${{ steps.settings.outputs.make_latest }}
+      sync_hub_doc: ${{ steps.settings.outputs.sync_hub_doc }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Get chart version
-        id: version
+      - name: Load chart settings
+        id: settings
         env:
           CHART: ${{ inputs.chart }}
-          TAG_PREFIX: ${{ inputs.tag_prefix }}
         run: |
           VERSION=$(yq -r '.version' "${CHART}/Chart.yaml")
-          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-          echo "tag=${TAG_PREFIX}${VERSION}" >> "$GITHUB_OUTPUT"
+          {
+            echo "version=${VERSION}"
+            echo "tag=$(yq -r '.[strenv(CHART)].tag_prefix' .github/release-charts.yaml)${VERSION}"
+            yq -r '.[strenv(CHART)] | to_entries | .[] | .key + "=" + (.value | tostring)' .github/release-charts.yaml
+          } >> "$GITHUB_OUTPUT"
 
   release:
     needs: prepare
@@ -84,7 +70,7 @@ jobs:
       - name: Get previous tag
         id: previous_tag
         env:
-          TAG_PREFIX: ${{ inputs.tag_prefix }}
+          TAG_PREFIX: ${{ needs.prepare.outputs.tag_prefix }}
         run: |
           echo "tag=$(git describe --tags --abbrev=0 --match "${TAG_PREFIX}[0-9]*" --exclude "$TAG" HEAD)" >> "$GITHUB_OUTPUT"
         if: steps.done.outputs.done != 'true'
@@ -92,7 +78,7 @@ jobs:
       - name: Generate default static install
         run: |
           helm template traefik ./traefik -n traefik > traefik.yaml
-        if: steps.done.outputs.done != 'true' && inputs.static_install
+        if: steps.done.outputs.done != 'true' && needs.prepare.outputs.static_install == 'true'
 
       # A new tag can take a few seconds to be visible to the changelog and release APIs.
       - name: Create tag
@@ -110,7 +96,7 @@ jobs:
 
       - name: Render changelog configuration
         env:
-          REGEXP: ${{ inputs.changelog_regexp }}
+          REGEXP: ${{ needs.prepare.outputs.changelog_regexp }}
           CHART: ${{ inputs.chart }}
         run: ./hack/render-changelog-config.sh "$CHART"
         if: steps.done.outputs.done != 'true'
@@ -132,9 +118,9 @@ jobs:
           tag: ${{ env.TAG }}
           name: ${{ env.TAG }}
           body: ${{ steps.changelog.outputs.changelog }}
-          makeLatest: ${{ inputs.make_latest && 'legacy' || 'false' }}
+          makeLatest: ${{ needs.prepare.outputs.make_latest }}
           prerelease: ${{ contains(needs.prepare.outputs.version, '-') }}
-          artifacts: ${{ inputs.static_install && 'traefik.yaml' || '' }}
+          artifacts: ${{ needs.prepare.outputs.static_install == 'true' && 'traefik.yaml' || '' }}
         if: steps.done.outputs.done != 'true'
 
   publish-pages:
@@ -174,8 +160,8 @@ jobs:
       - name: Prepare chart for packaging
         env:
           CHART: ${{ inputs.chart }}
-          OTHER_CHART: ${{ inputs.other_chart }}
-          PACKAGE_FILES: ${{ inputs.package_files }}
+          OTHER_CHART: ${{ needs.prepare.outputs.other_chart }}
+          PACKAGE_FILES: ${{ needs.prepare.outputs.package_files }}
         run: |
           xargs cp -t "./${CHART}/" <<< "$PACKAGE_FILES"
           rm -rf "./${OTHER_CHART}"
@@ -238,7 +224,7 @@ jobs:
       - name: Prepare chart for packaging
         env:
           CHART: ${{ inputs.chart }}
-          PACKAGE_FILES: ${{ inputs.package_files }}
+          PACKAGE_FILES: ${{ needs.prepare.outputs.package_files }}
         run: xargs cp -t "./${CHART}/" <<< "$PACKAGE_FILES"
         if: steps.done.outputs.done != 'true'
 
@@ -273,7 +259,7 @@ jobs:
 
   sync-hub-doc:
     needs: [prepare, publish-pages, publish-oci]
-    if: inputs.sync_hub_doc
+    if: needs.prepare.outputs.sync_hub_doc == 'true'
     runs-on: ubuntu-latest
     permissions: {}
     steps:
