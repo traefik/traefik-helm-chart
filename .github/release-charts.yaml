@@ -4,8 +4,6 @@ traefik:
   changelog_regexp: '(\\(.+\\))?'
   # Root files copied into the chart before packaging
   package_files: README.md EXAMPLES.md LICENSE
-  # Removed before publishing, so that only this chart is pushed
-  other_chart: hub-manager
   static_install: true
   make_latest: legacy
   sync_hub_doc: true
@@ -14,7 +12,6 @@ hub-manager:
   tag_prefix: hub-manager_v
   changelog_regexp: '\\((hub-manager.*)\\)'
   package_files: LICENSE
-  other_chart: traefik
   static_install: false
   make_latest: "false"
   sync_hub_doc: false

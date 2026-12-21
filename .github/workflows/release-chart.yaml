@@ -22,7 +22,6 @@ jobs:
       tag_prefix: ${{ steps.settings.outputs.tag_prefix }}
       changelog_regexp: ${{ steps.settings.outputs.changelog_regexp }}
       package_files: ${{ steps.settings.outputs.package_files }}
-      other_chart: ${{ steps.settings.outputs.other_chart }}
       static_install: ${{ steps.settings.outputs.static_install }}
       make_latest: ${{ steps.settings.outputs.make_latest }}
       sync_hub_doc: ${{ steps.settings.outputs.sync_hub_doc }}
@@ -160,11 +159,14 @@ jobs:
       - name: Prepare chart for packaging
         env:
           CHART: ${{ inputs.chart }}
-          OTHER_CHART: ${{ needs.prepare.outputs.other_chart }}
           PACKAGE_FILES: ${{ needs.prepare.outputs.package_files }}
+        # helm-gh-pages publishes every chart under charts_dir: keep only this one.
         run: |
           xargs cp -t "./${CHART}/" <<< "$PACKAGE_FILES"
-          rm -rf "./${OTHER_CHART}"
+          for chart_yaml in */Chart.yaml; do
+            dir="${chart_yaml%/Chart.yaml}"
+            [ "$dir" = "$CHART" ] || rm -rf "./${dir}"
+          done
         if: steps.done.outputs.done != 'true'
 
       - name: Import GPG key
