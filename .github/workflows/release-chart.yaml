@@ -1,0 +1,285 @@
+name: Release Chart
+
+# Each job checks whether its work is already done, so "Re-run failed jobs" resumes a broken release.
+on:
+  workflow_call:
+    inputs:
+      chart:
+        required: true
+        type: string
+      other_chart:
+        description: Chart directory removed before publishing, so that only one chart is pushed
+        required: true
+        type: string
+      tag_prefix:
+        required: true
+        type: string
+      changelog_regexp:
+        required: true
+        type: string
+      package_files:
+        description: Root files copied into the chart before packaging
+        required: true
+        type: string
+      static_install:
+        description: Attach the default static install to the GitHub release
+        type: boolean
+        default: false
+      make_latest:
+        type: boolean
+        default: true
+      sync_hub_doc:
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Get chart version
+        id: version
+        env:
+          CHART: ${{ inputs.chart }}
+          TAG_PREFIX: ${{ inputs.tag_prefix }}
+        run: |
+          VERSION=$(yq -r '.version' "${CHART}/Chart.yaml")
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG_PREFIX}${VERSION}" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: prepare
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.prepare.outputs.tag }}
+    steps:
+      - name: Check if release exists
+        id: done
+        run: |
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "done=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+        if: steps.done.outputs.done != 'true'
+
+      - name: Get previous tag
+        id: previous_tag
+        env:
+          TAG_PREFIX: ${{ inputs.tag_prefix }}
+        run: |
+          echo "tag=$(git describe --tags --abbrev=0 --match "${TAG_PREFIX}[0-9]*" --exclude "$TAG" HEAD)" >> "$GITHUB_OUTPUT"
+        if: steps.done.outputs.done != 'true'
+
+      - name: Generate default static install
+        run: |
+          helm template traefik ./traefik -n traefik > traefik.yaml
+        if: steps.done.outputs.done != 'true' && inputs.static_install
+
+      # A new tag can take a few seconds to be visible to the changelog and release APIs.
+      - name: Create tag
+        run: |
+          if ! gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG}" --silent 2>/dev/null; then
+            gh api "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="refs/tags/${TAG}" -f sha="$GITHUB_SHA" --silent
+          fi
+          for _ in $(seq 1 30); do
+            gh api "repos/${GITHUB_REPOSITORY}/compare/${TAG}...${GITHUB_SHA}" --silent 2>/dev/null && exit 0
+            sleep 2
+          done
+          echo "Tag ${TAG} is still not visible after 60s" >&2
+          exit 1
+        if: steps.done.outputs.done != 'true'
+
+      - name: Render changelog configuration
+        env:
+          REGEXP: ${{ inputs.changelog_regexp }}
+          CHART: ${{ inputs.chart }}
+        run: ./hack/render-changelog-config.sh "$CHART"
+        if: steps.done.outputs.done != 'true'
+
+      - name: Build Changelog
+        id: changelog
+        uses: mikepenz/release-changelog-builder-action@fd5e5bd95bc816fdb5da704f80acfdb18895aca6 # v6.6.0
+        with:
+          fromTag: ${{ steps.previous_tag.outputs.tag }}
+          toTag: ${{ env.TAG }}
+          configuration: "/tmp/changelog.json"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        if: steps.done.outputs.done != 'true'
+
+      - name: Create release
+        uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
+        with:
+          tag: ${{ env.TAG }}
+          name: ${{ env.TAG }}
+          body: ${{ steps.changelog.outputs.changelog }}
+          makeLatest: ${{ inputs.make_latest && 'legacy' || 'false' }}
+          prerelease: ${{ contains(needs.prepare.outputs.version, '-') }}
+          artifacts: ${{ inputs.static_install && 'traefik.yaml' || '' }}
+        if: steps.done.outputs.done != 'true'
+
+  publish-pages:
+    needs: [prepare, release]
+    # Both charts push to traefik/charts: parallel pushes conflict.
+    concurrency:
+      group: publish-pages
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check if chart is published
+        id: done
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHART: ${{ inputs.chart }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          if gh api "repos/traefik/charts/contents/${CHART}/${CHART}-${VERSION}.tgz" --silent 2>/dev/null; then
+            echo "done=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+        if: steps.done.outputs.done != 'true'
+
+      - name: Configure Git
+        run: |
+          git config user.name "$GITHUB_ACTOR"
+          git config user.email "$GITHUB_ACTOR@users.noreply.github.com"
+          git config --global --add safe.directory /charts
+        if: steps.done.outputs.done != 'true'
+
+      - name: Prepare chart for packaging
+        env:
+          CHART: ${{ inputs.chart }}
+          OTHER_CHART: ${{ inputs.other_chart }}
+          PACKAGE_FILES: ${{ inputs.package_files }}
+        run: |
+          xargs cp -t "./${CHART}/" <<< "$PACKAGE_FILES"
+          rm -rf "./${OTHER_CHART}"
+        if: steps.done.outputs.done != 'true'
+
+      - name: Import GPG key
+        uses: crazy-max/ghaction-import-gpg@a5df6135843fedd691afbe38f541d68ee155b7fb # v7.1.0
+        id: gpg
+        with:
+          gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
+          passphrase: ${{ secrets.GPG_PASSPHRASE }}
+        if: steps.done.outputs.done != 'true'
+
+      - name: Prepare GPG key
+        run: |
+          gpg --export > ~/.gnupg/pubring.gpg
+          gpg --batch --pinentry-mode loopback --yes --passphrase '${{ secrets.GPG_PASSPHRASE }}' --export-secret-key > ~/.gnupg/secring.gpg
+        if: steps.done.outputs.done != 'true'
+
+      - name: Publish Helm chart
+        uses: bpsoraggi/helm-gh-pages@2a2569e394590687d2c508516af3c9bb9fe7fa7e
+        with:
+          token: ${{ secrets.CHARTS_TOKEN }}
+          charts_dir: .
+          charts_url: https://traefik.github.io/charts
+          owner: traefik
+          repository: charts
+          branch: master
+          target_dir: ${{ inputs.chart }}
+          index_dir: .
+          commit_username: traefiker
+          commit_email: 30906710+traefiker@users.noreply.github.com
+          key: ${{ steps.gpg.outputs.name }}
+          private_key: ${{ secrets.GPG_PRIVATE_KEY }}
+          passphrase: ${{ secrets.GPG_PASSPHRASE }}
+        if: steps.done.outputs.done != 'true'
+
+  publish-oci:
+    needs: [prepare, release]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check if chart is published
+        id: done
+        env:
+          CHART: ${{ inputs.chart }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          if helm show chart "oci://ghcr.io/traefik/helm/${CHART}" --version "$VERSION" > /dev/null 2>&1; then
+            echo "done=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+        if: steps.done.outputs.done != 'true'
+
+      - name: Prepare chart for packaging
+        env:
+          CHART: ${{ inputs.chart }}
+          PACKAGE_FILES: ${{ inputs.package_files }}
+        run: xargs cp -t "./${CHART}/" <<< "$PACKAGE_FILES"
+        if: steps.done.outputs.done != 'true'
+
+      - name: Import GPG key
+        uses: crazy-max/ghaction-import-gpg@a5df6135843fedd691afbe38f541d68ee155b7fb # v7.1.0
+        id: gpg
+        with:
+          gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
+          passphrase: ${{ secrets.GPG_PASSPHRASE }}
+        if: steps.done.outputs.done != 'true'
+
+      - name: Prepare GPG key
+        run: |
+          gpg --export > ~/.gnupg/pubring.gpg
+          gpg --batch --pinentry-mode loopback --yes --passphrase '${{ secrets.GPG_PASSPHRASE }}' --export-secret-key > ~/.gnupg/secring.gpg
+        if: steps.done.outputs.done != 'true'
+
+      - name: Publish Helm chart to the ghcr.io registry
+        uses: appany/helm-oci-chart-releaser@d94988c92bed2e09c6113981f15f8bb495d10943 # v0.5.0
+        with:
+          name: ${{ inputs.chart }}
+          repository: traefik/helm
+          tag: ${{ needs.prepare.outputs.version }}
+          path: ./${{ inputs.chart }}
+          registry: ghcr.io
+          registry_username: traefiker
+          registry_password: ${{ secrets.GHCR_TOKEN }}
+          sign: true
+          signing_key: ${{ steps.gpg.outputs.name }}
+          signing_passphrase: ${{ secrets.GPG_PASSPHRASE }}
+        if: steps.done.outputs.done != 'true'
+
+  sync-hub-doc:
+    needs: [prepare, publish-pages, publish-oci]
+    if: inputs.sync_hub_doc
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Trigger hub-doc synchronization workflow
+        env:
+          GH_TOKEN: ${{ secrets.GHCR_TOKEN }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          gh workflow run -R traefik/hub-doc "🏗️ Sync helm-chart" -F CHART_VERSION="$TAG"

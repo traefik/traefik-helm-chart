@@ -7,7 +7,7 @@ on:
       - .github/fixtures/changelog-traefik.md
       - .github/fixtures/changelog-hub-manager.md
       - .github/workflows/changelog.json
-      - .github/workflows/release.yml
+      - .github/workflows/release-chart.yaml
       - .github/workflows/test-changelog.yaml
 
 permissions: {}
