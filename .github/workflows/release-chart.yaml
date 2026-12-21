@@ -160,13 +160,11 @@ jobs:
         env:
           CHART: ${{ inputs.chart }}
           PACKAGE_FILES: ${{ needs.prepare.outputs.package_files }}
-        # helm-gh-pages publishes every chart under charts_dir: keep only this one.
+        # helm-gh-pages publishes every chart under charts_dir: stage only this one.
         run: |
-          xargs cp -t "./${CHART}/" <<< "$PACKAGE_FILES"
-          for chart_yaml in */Chart.yaml; do
-            dir="${chart_yaml%/Chart.yaml}"
-            [ "$dir" = "$CHART" ] || rm -rf "./${dir}"
-          done
+          mkdir .release
+          cp -r "./${CHART}" .release/
+          xargs cp -t ".release/${CHART}/" <<< "$PACKAGE_FILES"
         if: steps.done.outputs.done != 'true'
 
       - name: Import GPG key
@@ -187,7 +185,7 @@ jobs:
         uses: bpsoraggi/helm-gh-pages@2a2569e394590687d2c508516af3c9bb9fe7fa7e
         with:
           token: ${{ secrets.CHARTS_TOKEN }}
-          charts_dir: .
+          charts_dir: .release
           charts_url: https://traefik.github.io/charts
           owner: traefik
           repository: charts
