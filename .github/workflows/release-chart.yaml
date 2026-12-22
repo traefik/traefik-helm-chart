@@ -205,6 +205,12 @@ jobs:
     permissions:
       contents: read
     steps:
+      # Logged in, the check below also sees private packages.
+      - name: Log in to the ghcr.io registry
+        env:
+          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
+        run: helm registry login ghcr.io -u traefiker --password-stdin <<< "$GHCR_TOKEN"
+
       - name: Check if chart is published
         id: done
         env:
@@ -242,19 +248,28 @@ jobs:
           gpg --batch --pinentry-mode loopback --yes --passphrase '${{ secrets.GPG_PASSPHRASE }}' --export-secret-key > ~/.gnupg/secring.gpg
         if: steps.done.outputs.done != 'true'
 
-      - name: Publish Helm chart to the ghcr.io registry
-        uses: appany/helm-oci-chart-releaser@d94988c92bed2e09c6113981f15f8bb495d10943 # v0.5.0
-        with:
-          name: ${{ inputs.chart }}
-          repository: ${{ github.repository_owner }}/helm
-          tag: ${{ needs.prepare.outputs.version }}
-          path: ./${{ inputs.chart }}
-          registry: ghcr.io
-          registry_username: traefiker
-          registry_password: ${{ secrets.GHCR_TOKEN }}
-          sign: true
-          signing_key: ${{ steps.gpg.outputs.name }}
-          signing_passphrase: ${{ secrets.GPG_PASSPHRASE }}
+      - name: Package and sign Helm chart
+        env:
+          CHART: ${{ inputs.chart }}
+          SIGNING_KEY: ${{ steps.gpg.outputs.name }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          helm package "./${CHART}" --destination "$RUNNER_TEMP" \
+            --sign --key "$SIGNING_KEY" --keyring ~/.gnupg/secring.gpg --passphrase-file - <<< "$GPG_PASSPHRASE"
+        if: steps.done.outputs.done != 'true'
+
+      # ghcr.io can return 404 on a manifest it has just accepted, which fails the push on its "Tag" step.
+      - name: Push Helm chart to the ghcr.io registry
+        env:
+          CHART: ${{ inputs.chart }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          for attempt in 1 2 3; do
+            helm push "${RUNNER_TEMP}/${CHART}-${VERSION}.tgz" "oci://ghcr.io/${GITHUB_REPOSITORY_OWNER}/helm" && exit 0
+            echo "Push attempt ${attempt} failed" >&2
+            sleep 10
+          done
+          exit 1
         if: steps.done.outputs.done != 'true'
 
   sync-hub-doc:
