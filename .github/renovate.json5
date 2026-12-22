@@ -59,6 +59,15 @@
       matchPackageNames: ['helm-unittest/helm-unittest'],
       extractVersion: '^v(?<version>.+)$',
     },
+    // VALUES.md footers contain the helm-docs version.
+    {
+      matchPackageNames: ['jnorwood/helm-docs'],
+      postUpgradeTasks: {
+        // installTools does not support docker.
+        commands: ['install-tool docker', 'make docs'],
+        fileFilters: ['*/VALUES.md'],
+      },
+    },
     // We need to group all GH actions PRs to reduce number of PRs to review
     {
       "groupName": "GitHub actions",
