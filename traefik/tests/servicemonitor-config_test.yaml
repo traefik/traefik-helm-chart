@@ -66,7 +66,7 @@ tests:
       - equal:
           path: spec.selector.matchLabels["app.kubernetes.io/name"]
           value: traefik
-  - it: should not set jobLabel by default
+  - it: should set jobLabel to app.kubernetes.io/name by default
     capabilities:
       apiVersions:
         - monitoring.coreos.com/v1
@@ -75,6 +75,20 @@ tests:
         prometheus:
           serviceMonitor:
             enabled: true
+    asserts:
+      - equal:
+          path: spec.jobLabel
+          value: app.kubernetes.io/name
+  - it: should not set jobLabel when empty
+    capabilities:
+      apiVersions:
+        - monitoring.coreos.com/v1
+    set:
+      metrics:
+        prometheus:
+          serviceMonitor:
+            enabled: true
+            jobLabel: ""
     asserts:
       - notExists:
           path: spec.jobLabel
