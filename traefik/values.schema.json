@@ -778,6 +778,15 @@
                                 "null"
                             ],
                             "minimum": 0
+                        },
+                        "pricing": {
+                            "type": "object",
+                            "properties": {
+                                "filePath": {
+                                    "description": "Path to a YAML file of custom AI model prices, mounted with `deployment.additionalVolumes`. Requires Traefik Hub v3.22.0-ea.3 or later.",
+                                    "type": "string"
+                                }
+                            }
                         }
                     }
                 },

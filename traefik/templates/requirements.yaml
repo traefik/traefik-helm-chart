@@ -274,6 +274,10 @@
     {{ fail "ERROR: hub.providers.nutanixPrismCentral.tenantName is only available for Traefik Hub >= v3.22.0." }}
   {{- end }}
 
+  {{- if and ($.Values.hub.aigateway.pricing).filePath (semverCompare "<v3.22.0-ea.3" $hubVersion) }}
+    {{ fail "ERROR: hub.aigateway.pricing.filePath is only available for Traefik Hub >= v3.22.0-ea.3." }}
+  {{- end }}
+
   {{- if and $.Values.hub.providers.vcenter.enabled (semverCompare "<v3.22.0-ea.1" $hubVersion) }}
     {{ fail "ERROR: hub.providers.vcenter is only available for Traefik Hub >= v3.22.0-ea.1." }}
   {{- end }}

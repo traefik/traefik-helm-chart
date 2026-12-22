@@ -1442,6 +1442,9 @@ hub:  # @schema additionalProperties: false
     enabled: false
     # -- (int) Hard limit for the size of request bodies inspected by the gateway. Accepts a plain integer representing **bytes**. The default value is `1048576` (1 MiB).
     maxRequestBodySize:  # @schema type:[integer, null]; minimum:0
+    pricing:
+      # -- Path to a YAML file of custom AI model prices, mounted with `deployment.additionalVolumes`. Requires Traefik Hub v3.22.0-ea.3 or later.
+      filePath: ""
   providers:
     consulCatalogEnterprise:
       # -- Enable Consul Catalog Enterprise backend with default settings.

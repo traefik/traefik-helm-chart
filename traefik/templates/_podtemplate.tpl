@@ -935,6 +935,9 @@
               {{- with .maxRequestBodySize }}
           - "--hub.aigateway.maxRequestBodySize={{ . | int }}"
               {{- end }}
+              {{- with (.pricing).filePath }}
+          - "--hub.aigateway.pricing.filePath={{ . }}"
+              {{- end }}
              {{- end }}
             {{- end -}}
             {{- with .mcpgateway }}

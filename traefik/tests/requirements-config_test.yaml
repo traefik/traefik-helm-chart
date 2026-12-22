@@ -978,6 +978,35 @@ tests:
             tenantName: my-tenant
     asserts:
       - notFailedTemplate: {}
+  - it: should fail when using an AI Gateway pricing file on Traefik Hub < v3.22.0-ea.3
+    set:
+      image:
+        registry: "ghcr.io"
+        repository: "traefik/traefik-hub"
+        tag: v3.22.0-ea.2
+      hub:
+        token: "xxx"
+        aigateway:
+          enabled: true
+          pricing:
+            filePath: /etc/traefik/prices.yaml
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: hub.aigateway.pricing.filePath is only available for Traefik Hub >= v3.22.0-ea.3."
+  - it: should pass when using an AI Gateway pricing file on Traefik Hub >= v3.22.0-ea.3
+    set:
+      image:
+        registry: "ghcr.io"
+        repository: "traefik/traefik-hub"
+        tag: v3.22.0-ea.3
+      hub:
+        token: "xxx"
+        aigateway:
+          enabled: true
+          pricing:
+            filePath: /etc/traefik/prices.yaml
+    asserts:
+      - notFailedTemplate: {}
   - it: should fail when using vcenter provider on Traefik Hub < v3.22.0-ea.1
     set:
       image:

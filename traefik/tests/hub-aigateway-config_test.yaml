@@ -21,3 +21,17 @@ tests:
       - contains:
           path: spec.template.spec.containers[0].args
           content: "--hub.aigateway.maxRequestBodySize=104857600"
+  - it: should be possible to set a custom pricing file
+    set:
+      hub:
+        aigateway:
+          pricing:
+            filePath: /etc/traefik/prices.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--hub.aigateway.pricing.filePath=/etc/traefik/prices.yaml"
+  - it: should not set a pricing file by default
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].args[?(@ =~ /^--hub\.aigateway\.pricing/)]
