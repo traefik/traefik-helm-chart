@@ -117,7 +117,7 @@ gpg:               imported: 1
 By default, GnuPG v2 stores keyrings in a format that is not compatible with Helm chart provenance verification. Before you can verify a Helm chart, you must convert your keyrings to the legacy format:
 
 ```shell
-gpg --export --output $HOME/.gnupg/pubring.gpg 'B0FBA7678F685E9B7024B79FFD92BB57C5A71A99'
+gpg --export --output $HOME/.gnupg/traefik.pubring.gpg 'B0FBA7678F685E9B7024B79FFD92BB57C5A71A99'
 ```
 
 ### 3. Verify the Chart
