@@ -124,7 +124,7 @@ jobs:
 
   publish-pages:
     needs: [prepare, release]
-    # Both charts push to traefik/charts: parallel pushes conflict.
+    # Both charts push to the charts repository: parallel pushes conflict.
     concurrency:
       group: publish-pages
       cancel-in-progress: false
@@ -139,7 +139,7 @@ jobs:
           CHART: ${{ inputs.chart }}
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
-          if gh api "repos/traefik/charts/contents/${CHART}/${CHART}-${VERSION}.tgz" --silent 2>/dev/null; then
+          if gh api "repos/${GITHUB_REPOSITORY_OWNER}/charts/contents/${CHART}/${CHART}-${VERSION}.tgz" --silent 2>/dev/null; then
             echo "done=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -186,8 +186,8 @@ jobs:
         with:
           token: ${{ secrets.CHARTS_TOKEN }}
           charts_dir: .release
-          charts_url: https://traefik.github.io/charts
-          owner: traefik
+          charts_url: https://${{ github.repository_owner }}.github.io/charts
+          owner: ${{ github.repository_owner }}
           repository: charts
           branch: master
           target_dir: ${{ inputs.chart }}
@@ -211,7 +211,7 @@ jobs:
           CHART: ${{ inputs.chart }}
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
-          if helm show chart "oci://ghcr.io/traefik/helm/${CHART}" --version "$VERSION" > /dev/null 2>&1; then
+          if helm show chart "oci://ghcr.io/${GITHUB_REPOSITORY_OWNER}/helm/${CHART}" --version "$VERSION" > /dev/null 2>&1; then
             echo "done=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -246,7 +246,7 @@ jobs:
         uses: appany/helm-oci-chart-releaser@d94988c92bed2e09c6113981f15f8bb495d10943 # v0.5.0
         with:
           name: ${{ inputs.chart }}
-          repository: traefik/helm
+          repository: ${{ github.repository_owner }}/helm
           tag: ${{ needs.prepare.outputs.version }}
           path: ./${{ inputs.chart }}
           registry: ghcr.io
@@ -259,7 +259,8 @@ jobs:
 
   sync-hub-doc:
     needs: [prepare, publish-pages, publish-oci]
-    if: needs.prepare.outputs.sync_hub_doc == 'true'
+    # Forks must not trigger the Traefik Labs documentation sync.
+    if: needs.prepare.outputs.sync_hub_doc == 'true' && github.repository_owner == 'traefik'
     runs-on: ubuntu-latest
     permissions: {}
     steps:
