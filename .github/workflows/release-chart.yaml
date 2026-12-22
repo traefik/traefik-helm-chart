@@ -59,9 +59,25 @@ jobs:
             echo "done=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # An existing tag is kept: it is the source of truth for everything published under this version.
+      # A new tag can take a few seconds to be visible to the changelog and release APIs.
+      - name: Create tag
+        run: |
+          if ! gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG}" --silent 2>/dev/null; then
+            gh api "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="refs/tags/${TAG}" -f sha="$GITHUB_SHA" --silent
+          fi
+          for _ in $(seq 1 30); do
+            gh api "repos/${GITHUB_REPOSITORY}/compare/${TAG}...${GITHUB_SHA}" --silent 2>/dev/null && exit 0
+            sleep 2
+          done
+          echo "Tag ${TAG} is still not visible after 60s" >&2
+          exit 1
+        if: steps.done.outputs.done != 'true'
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ env.TAG }}
           fetch-depth: 0
           persist-credentials: false
         if: steps.done.outputs.done != 'true'
@@ -78,20 +94,6 @@ jobs:
         run: |
           helm template traefik ./traefik -n traefik > traefik.yaml
         if: steps.done.outputs.done != 'true' && needs.prepare.outputs.static_install == 'true'
-
-      # A new tag can take a few seconds to be visible to the changelog and release APIs.
-      - name: Create tag
-        run: |
-          if ! gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG}" --silent 2>/dev/null; then
-            gh api "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="refs/tags/${TAG}" -f sha="$GITHUB_SHA" --silent
-          fi
-          for _ in $(seq 1 30); do
-            gh api "repos/${GITHUB_REPOSITORY}/compare/${TAG}...${GITHUB_SHA}" --silent 2>/dev/null && exit 0
-            sleep 2
-          done
-          echo "Tag ${TAG} is still not visible after 60s" >&2
-          exit 1
-        if: steps.done.outputs.done != 'true'
 
       - name: Render changelog configuration
         env:
@@ -131,11 +133,13 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    outputs:
+      published: ${{ steps.done.outputs.done != 'true' }}
     steps:
       - name: Check if chart is published
         id: done
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.CHARTS_TOKEN }}
           CHART: ${{ inputs.chart }}
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
@@ -146,6 +150,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.prepare.outputs.tag }}
           persist-credentials: false
         if: steps.done.outputs.done != 'true'
 
@@ -204,6 +209,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    outputs:
+      published: ${{ steps.done.outputs.done != 'true' }}
     steps:
       # Logged in, the check below also sees private packages.
       - name: Log in to the ghcr.io registry
@@ -224,6 +231,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.prepare.outputs.tag }}
           persist-credentials: false
         if: steps.done.outputs.done != 'true'
 
@@ -274,8 +282,10 @@ jobs:
 
   sync-hub-doc:
     needs: [prepare, publish-pages, publish-oci]
-    # Forks must not trigger the Traefik Labs documentation sync.
-    if: needs.prepare.outputs.sync_hub_doc == 'true' && github.repository_owner == 'traefik'
+    # Only after a publish, and never from a fork.
+    if: >-
+      needs.prepare.outputs.sync_hub_doc == 'true' && github.repository_owner == 'traefik'
+      && (needs.publish-pages.outputs.published == 'true' || needs.publish-oci.outputs.published == 'true')
     runs-on: ubuntu-latest
     permissions: {}
     steps:
