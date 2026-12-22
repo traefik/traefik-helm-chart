@@ -220,6 +220,11 @@ Renders a complete tree, even values that contains template.
 {{- end -}}
 
 
+{{/* Hub version without its image variant suffix, which would otherwise compare as a higher prerelease (v3.22.0-ea.2-fips > v3.22.0-ea.3). */}}
+{{- define "traefik.hubSemver" -}}
+{{- regexReplaceAll "(-fips)?(-hardened)?$" (default "" .) "" -}}
+{{- end -}}
+
 {{/*
 This is a hack to avoid too much complexity when proxyVersion is required on Hub.
 It requires a dict with "Version" and "Hub".
@@ -227,7 +232,7 @@ It requires a dict with "Version" and "Hub".
 {{- define "traefik.proxyVersionFromHub" -}}
  {{- $version := .Version -}}
  {{- if .Hub -}}
-   {{- $version = regexReplaceAll "(-fips)?(-hardened)?$" (default "" $version) "" }}
+   {{- $version = include "traefik.hubSemver" $version }}
    {{- $hubProxyVersion := "v3.7.22" }}
    {{- if regexMatch "v[0-9]+.[0-9]+.[0-9]+" (default "" $version) }}
      {{- if semverCompare "<v3.21.1-0" $version }}

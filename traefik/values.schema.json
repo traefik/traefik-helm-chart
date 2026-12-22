@@ -783,7 +783,7 @@
                             "type": "object",
                             "properties": {
                                 "filePath": {
-                                    "description": "Path to a YAML file of custom AI model prices, mounted with `deployment.additionalVolumes`. Requires Traefik Hub v3.22.0-ea.3 or later.",
+                                    "description": "Path to a YAML file of custom AI model prices, mounted with `deployment.additionalVolumes` and `additionalVolumeMounts`. Requires Traefik Hub v3.22.0-ea.3 or later.",
                                     "type": "string"
                                 }
                             }

@@ -216,8 +216,8 @@
   {{- if not (regexMatch "v[0-9]+.[0-9]+.[0-9]+" (default "" $hubVersion)) -}}
     {{ $hubVersion = "v3.99" }}
   {{- end }}
-  {{/* Image variants would otherwise compare as higher prereleases, e.g. v3.22.0-ea.2-fips > v3.22.0-ea.3. */}}
-  {{- $hubVersion = regexReplaceAll "(-fips)?(-hardened)?$" $hubVersion "" }}
+  {{- $hubTag := $hubVersion }}
+  {{- $hubVersion = include "traefik.hubSemver" $hubVersion }}
 
   {{- $hubMinVersion := index $.Chart.Annotations "traefik.io/hub-min-version" }}
   {{- $hubMaxVersion := index $.Chart.Annotations "traefik.io/hub-max-version" }}
@@ -226,7 +226,7 @@
   {{- end }}
   {{/* Only a major-version jump is a hard failure; minor/patch above max is just a warning (see NOTES.txt). */}}
   {{- if eq (include "traefik.isMajorAboveMax" (dict "version" $hubVersion "max" $hubMaxVersion)) "true" }}
-    {{ fail (printf "ERROR: This Chart does not support Traefik Hub %s, which is a major version above the supported %s." $hubVersion $hubMaxVersion) }}
+    {{ fail (printf "ERROR: This Chart does not support Traefik Hub %s, which is a major version above the supported %s." $hubTag $hubMaxVersion) }}
   {{- end }}
 
   {{- if and (not $.Values.tracing.otlp.enabled) .Values.hub.tracing.additionalTraceHeaders.enabled }}

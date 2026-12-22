@@ -182,6 +182,17 @@ tests:
     asserts:
       - failedTemplate:
           errorPattern: "ERROR: This Chart does not support Traefik Hub v99.0.0, which is a major version above the supported v\\d+\\.\\d+\\.\\d+\\.$"
+  - it: should show the fips tag when failing on a Hub major version above max
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: v99.0.0-fips
+      hub:
+        token: xxx
+    asserts:
+      - failedTemplate:
+          errorPattern: "ERROR: This Chart does not support Traefik Hub v99.0.0-fips, which is a major version above the supported v\\d+\\.\\d+\\.\\d+\\.$"
   - it: should not fail when trying to use this Chart with an ea Hub version above max
     set:
       image:

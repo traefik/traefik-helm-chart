@@ -35,3 +35,13 @@ tests:
     asserts:
       - notExists:
           path: spec.template.spec.containers[0].args[?(@ =~ /^--hub\.aigateway\.pricing/)]
+  - it: should not set a pricing file when AI Gateway is disabled
+    set:
+      hub:
+        aigateway:
+          enabled: false
+          pricing:
+            filePath: /etc/traefik/prices.yaml
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].args[?(@ =~ /^--hub\.aigateway\.pricing/)]
