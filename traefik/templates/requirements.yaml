@@ -216,10 +216,12 @@
   {{- if not (regexMatch "v[0-9]+.[0-9]+.[0-9]+" (default "" $hubVersion)) -}}
     {{ $hubVersion = "v3.99" }}
   {{- end }}
+  {{/* Image variants would otherwise compare as higher prereleases, e.g. v3.22.0-ea.2-fips > v3.22.0-ea.3. */}}
+  {{- $hubVersion = regexReplaceAll "(-fips)?(-hardened)?$" $hubVersion "" }}
 
   {{- $hubMinVersion := index $.Chart.Annotations "traefik.io/hub-min-version" }}
   {{- $hubMaxVersion := index $.Chart.Annotations "traefik.io/hub-max-version" }}
-  {{- if eq ((semver (regexReplaceAll "(-fips)?(-hardened)?$" $hubVersion "")).Compare (semver $hubMinVersion)) -1 }}
+  {{- if eq ((semver $hubVersion).Compare (semver $hubMinVersion)) -1 }}
     {{ fail (printf "ERROR: this Chart supports *only* Traefik Hub >= %s." $hubMinVersion) }}
   {{- end }}
   {{/* Only a major-version jump is a hard failure; minor/patch above max is just a warning (see NOTES.txt). */}}
@@ -274,7 +276,7 @@
     {{ fail "ERROR: hub.providers.nutanixPrismCentral.tenantName is only available for Traefik Hub >= v3.22.0." }}
   {{- end }}
 
-  {{- if and ($.Values.hub.aigateway.pricing).filePath (semverCompare "<v3.22.0-ea.3" $hubVersion) }}
+  {{- if and $.Values.hub.aigateway.enabled ($.Values.hub.aigateway.pricing).filePath (semverCompare "<v3.22.0-ea.3" $hubVersion) }}
     {{ fail "ERROR: hub.aigateway.pricing.filePath is only available for Traefik Hub >= v3.22.0-ea.3." }}
   {{- end }}
 

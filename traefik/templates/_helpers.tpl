@@ -227,6 +227,7 @@ It requires a dict with "Version" and "Hub".
 {{- define "traefik.proxyVersionFromHub" -}}
  {{- $version := .Version -}}
  {{- if .Hub -}}
+   {{- $version = regexReplaceAll "(-fips)?(-hardened)?$" (default "" $version) "" }}
    {{- $hubProxyVersion := "v3.7.22" }}
    {{- if regexMatch "v[0-9]+.[0-9]+.[0-9]+" (default "" $version) }}
      {{- if semverCompare "<v3.21.1-0" $version }}

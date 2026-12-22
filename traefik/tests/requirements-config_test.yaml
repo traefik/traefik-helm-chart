@@ -993,6 +993,50 @@ tests:
     asserts:
       - failedTemplate:
           errorMessage: "ERROR: hub.aigateway.pricing.filePath is only available for Traefik Hub >= v3.22.0-ea.3."
+  - it: should fail when using an AI Gateway pricing file on a fips Traefik Hub < v3.22.0-ea.3
+    set:
+      image:
+        registry: "ghcr.io"
+        repository: "traefik/traefik-hub"
+        tag: v3.22.0-ea.2-fips
+      hub:
+        token: "xxx"
+        aigateway:
+          enabled: true
+          pricing:
+            filePath: /etc/traefik/prices.yaml
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: hub.aigateway.pricing.filePath is only available for Traefik Hub >= v3.22.0-ea.3."
+  - it: should fail when using an AI Gateway pricing file on a hardened Traefik Hub < v3.22.0-ea.3
+    set:
+      image:
+        registry: "ghcr.io"
+        repository: "traefik/traefik-hub"
+        tag: v3.22.0-ea.2-hardened
+      hub:
+        token: "xxx"
+        aigateway:
+          enabled: true
+          pricing:
+            filePath: /etc/traefik/prices.yaml
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: hub.aigateway.pricing.filePath is only available for Traefik Hub >= v3.22.0-ea.3."
+  - it: should ignore an AI Gateway pricing file on Traefik Hub < v3.22.0-ea.3 when AI Gateway is disabled
+    set:
+      image:
+        registry: "ghcr.io"
+        repository: "traefik/traefik-hub"
+        tag: v3.22.0-ea.2
+      hub:
+        token: "xxx"
+        aigateway:
+          enabled: false
+          pricing:
+            filePath: /etc/traefik/prices.yaml
+    asserts:
+      - notFailedTemplate: {}
   - it: should pass when using an AI Gateway pricing file on Traefik Hub >= v3.22.0-ea.3
     set:
       image:
@@ -1408,6 +1452,17 @@ tests:
         registry: ghcr.io
         repository: traefik/traefik-hub
         tag: v3.22.0-rc.1
+      hub.token: xxx
+      core.strictHTTPServersTransport: true
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: core.strictHTTPServersTransport is only available for traefik >= v3.7.22 or >= v3.8.2."
+  - it: should fail when using strictHTTPServersTransport on fips traefik-hub v3.22.0-rc.1
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: v3.22.0-rc.1-fips
       hub.token: xxx
       core.strictHTTPServersTransport: true
     asserts:
