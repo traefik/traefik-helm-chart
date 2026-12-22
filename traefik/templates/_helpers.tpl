@@ -230,7 +230,7 @@ This is a hack to avoid too much complexity when proxyVersion is required on Hub
 It requires a dict with "Version" and "Hub".
 */}}
 {{- define "traefik.proxyVersionFromHub" -}}
- {{- $version := .Version -}}
+ {{- $version := (split "@" (default "" .Version))._0 -}}
  {{- if .Hub -}}
    {{- $version = include "traefik.hubSemver" $version }}
    {{- $hubProxyVersion := "v3.7.22" }}
