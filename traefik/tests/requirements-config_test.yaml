@@ -1775,6 +1775,58 @@ tests:
       - failedTemplate:
           errorMessage: 'ERROR: providers.kubernetesGateway.gatewayClass and labelSelector are mutually exclusive.'
 
+  - it: should reject gateway listener tls options on Proxy < v3.8.3
+    template: requirements.yaml
+    set:
+      image.tag: v3.8.2
+      providers.kubernetesGateway.enabled: true
+      gateway.listeners.websecure:
+        port: 8443
+        protocol: HTTPS
+        certificateRefs:
+          - name: foo
+        options:
+          traefik.io/tls-min-version: VersionTLS13
+    asserts:
+      - failedTemplate:
+          errorMessage: 'ERROR: gateway listener tls options are only available for traefik >= v3.8.3.'
+  - it: should reject gateway listener tls options on Traefik Hub < v3.22.0-rc.3
+    template: requirements.yaml
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: v3.22.0-rc.2
+      hub.token: xxx
+      providers.kubernetesGateway.enabled: true
+      gateway.listeners.websecure:
+        port: 8443
+        protocol: HTTPS
+        certificateRefs:
+          - name: foo
+        options:
+          traefik.io/tls-min-version: VersionTLS13
+    asserts:
+      - failedTemplate:
+          errorMessage: 'ERROR: gateway listener tls options are only available for traefik >= v3.8.3.'
+  - it: should accept gateway listener tls options on Traefik Hub v3.22.0-rc.3
+    template: requirements.yaml
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: v3.22.0-rc.3
+      hub.token: xxx
+      providers.kubernetesGateway.enabled: true
+      gateway.listeners.websecure:
+        port: 8443
+        protocol: HTTPS
+        certificateRefs:
+          - name: foo
+        options:
+          traefik.io/tls-min-version: VersionTLS13
+    asserts:
+      - notFailedTemplate: {}
   - it: should reject gateway.allowedListeners on older Proxy versions
     template: requirements.yaml
     set:

@@ -156,6 +156,11 @@
     {{- if and ($.Values.gateway).allowedListeners (semverCompare "<v3.8.0-0" $version) }}
       {{- fail "ERROR: gateway.allowedListeners is only available for traefik >= v3.8.0-0." }}
     {{- end }}
+    {{- range $name, $listener := ($.Values.gateway).listeners }}
+      {{- if and ($listener).options (semverCompare "<v3.8.3-0" $version) }}
+        {{- fail "ERROR: gateway listener tls options are only available for traefik >= v3.8.3." }}
+      {{- end }}
+    {{- end }}
   {{- end }}
 {{- end }}
 

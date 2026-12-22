@@ -225,7 +225,27 @@ tests:
       - equal:
           path: spec.listeners[1].tls.certificateRefs[0].name
           value: foo
-  - it: should render tls when only tls options are set
+  - it: should be possible to set tls options on a terminating TLS listener
+    set:
+      providers:
+        kubernetesGateway:
+          enabled: true
+      gateway:
+        listeners:
+          websecure:
+            port: 8443
+            protocol: TLS
+            mode: Terminate
+            certificateRefs:
+              - name: foo
+            options:
+              traefik.io/tls-min-version: VersionTLS13
+    asserts:
+      - equal:
+          path: spec.listeners[1].tls.options
+          value:
+            traefik.io/tls-min-version: VersionTLS13
+  - it: should fail when tls options are set without certificateRefs
     set:
       providers:
         kubernetesGateway:
@@ -238,11 +258,43 @@ tests:
             options:
               traefik.io/tls-min-version: VersionTLS13
     asserts:
-      - equal:
-          path: spec.listeners[1].tls
-          value:
+      - failedTemplate:
+          errorMessage: "ERROR: options on gateway listener websecure require a terminating HTTPS or TLS listener with certificateRefs"
+  - it: should fail when tls options are set on a passthrough listener
+    set:
+      providers:
+        kubernetesGateway:
+          enabled: true
+      gateway:
+        listeners:
+          websecure:
+            port: 8443
+            protocol: TLS
+            mode: Passthrough
+            certificateRefs:
+              - name: foo
             options:
               traefik.io/tls-min-version: VersionTLS13
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: options on gateway listener websecure require a terminating HTTPS or TLS listener with certificateRefs"
+  - it: should fail when tls options are set on an HTTP listener
+    set:
+      providers:
+        kubernetesGateway:
+          enabled: true
+      gateway:
+        listeners:
+          websecure:
+            port: 8443
+            protocol: HTTP
+            certificateRefs:
+              - name: foo
+            options:
+              traefik.io/tls-min-version: VersionTLS13
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: options on gateway listener websecure require a terminating HTTPS or TLS listener with certificateRefs"
   - it: should be possible to set protocol
     set:
       providers:
