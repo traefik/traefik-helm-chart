@@ -58,13 +58,11 @@ jobs:
         with:
           configurationFile: .github/renovate.json5
           token: ${{ steps.get_token.outputs.token }}
-          mount-docker-socket: true # make docs runs helm-docs in Docker
         env:
             LOG_LEVEL: 'info'
             RENOVATE_REPOSITORIES: ${{ github.repository }}
             RENOVATE_REPOSITORY_CACHE: 'enabled'
             RENOVATE_PLATFORM_COMMIT: 'enabled'
-            RENOVATE_ALLOWED_COMMANDS: '["^install-tool docker$", "^make docs$"]'
 
       - name: Compress renovate cache
         run: |

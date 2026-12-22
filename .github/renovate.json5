@@ -59,15 +59,6 @@
       matchPackageNames: ['helm-unittest/helm-unittest'],
       extractVersion: '^v(?<version>.+)$',
     },
-    // VALUES.md footers contain the helm-docs version.
-    {
-      matchPackageNames: ['jnorwood/helm-docs'],
-      postUpgradeTasks: {
-        // installTools does not support docker.
-        commands: ['install-tool docker', 'make docs'],
-        fileFilters: ['*/VALUES.md'],
-      },
-    },
     // We need to group all GH actions PRs to reduce number of PRs to review
     {
       "groupName": "GitHub actions",
@@ -112,6 +103,16 @@
         "!\\[AppVersion:\\s*(?<currentValue>[\\w+\\.\\-]*)\\]",
         "\\(https:\\/\\/img\\.shields\\.io\\/badge\\/AppVersion-(?<currentValue>[\\w+\\.\\-]*)-informational.+\\)"
       ]
+    },
+    // Same version as IMAGE_HELM_DOCS in Makefile, else the docs check fails.
+    {
+      customType: 'regex',
+      datasourceTemplate: 'docker',
+      depNameTemplate: 'jnorwood/helm-docs',
+      managerFilePatterns: ['/^(traefik|hub-manager)/VALUES\\.md$/'],
+      versioningTemplate: 'docker',
+      matchStrings: ['\\[helm-docs (?<currentValue>[^\\]]+)\\]\\(https://github\\.com/norwoodj/helm-docs/releases/[^)]+\\)'],
+      autoReplaceStringTemplate: '[helm-docs {{{newValue}}}](https://github.com/norwoodj/helm-docs/releases/{{{newValue}}})',
     },
     {
       customType: 'regex',
