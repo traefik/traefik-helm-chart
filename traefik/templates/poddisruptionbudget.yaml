@@ -10,10 +10,10 @@ spec:
   selector:
     matchLabels:
       {{- include "traefik.labelselector" . | nindent 6 }}
-  {{- if ne .Values.podDisruptionBudget.minAvailable nil }}
+  {{- if include "traefik.isSet" .Values.podDisruptionBudget.minAvailable }}
   minAvailable: {{ .Values.podDisruptionBudget.minAvailable }}
   {{- end }}
-  {{- if ne .Values.podDisruptionBudget.maxUnavailable nil }}
+  {{- if include "traefik.isSet" .Values.podDisruptionBudget.maxUnavailable }}
   maxUnavailable: {{ .Values.podDisruptionBudget.maxUnavailable }}
   {{- end }}
   {{- with .Values.podDisruptionBudget.unhealthyPodEvictionPolicy }}

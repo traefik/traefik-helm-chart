@@ -44,3 +44,13 @@ The static test suite is implemented with the tool [`ct` (Chart Testing)](https:
 - All configuration of `ct` and linters are stored in the directory `lint/`. In particular, the file `lint/ct.yaml` contains
 the `ct` configuration.
 - Version Increment Check is done against the against the original repository, with the branch `master`. This repository is added as an additional git remote named `traefik` by the make target `lint`. If you wish to temporarly change this behavior, please edit the files `Makefile` and `lint/ct.yaml`.
+
+#### VKS add-on definition
+
+`traefik/vks/addon-config-definition.yaml` is the source of the `addons.kubernetes.vmware.com/addon-config-definition` annotation in `traefik/Chart.yaml`, which VMware vSphere Kubernetes Service reads to install the chart as a Helm add-on. The same source produces `traefik/tests/values/vks-addon-defaults.yaml`, which `traefik/tests/vks-addon_test.yaml` renders.
+
+- `make vks-acd` regenerates both files after a change to the source. `make changelog` runs it too.
+- The CI runs `make vks-acd` and fails if it changes either file.
+- `make test-vks-acd` checks that the script rewrites an annotation that does not decode or is on more than one line. The CI runs it too.
+
+Both targets need [mikefarah yq](https://github.com/mikefarah/yq) v4 and jq on the host. See [traefik/vks/README.md](traefik/vks/README.md).

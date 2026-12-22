@@ -13,17 +13,6 @@
   rebaseWhen: 'conflicted',
   labels: ['📌 dependencies'],
   enabledManagers: ['github-actions', 'custom.regex'],
-  // config:recommended ignores **/tests/** by default; keep the rest of that list but
-  // allow traefik/tests so the *-max-version assertions can be kept in sync by Renovate.
-  ignorePaths: [
-    '**/node_modules/**',
-    '**/bower_components/**',
-    '**/vendor/**',
-    '**/examples/**',
-    '**/__tests__/**',
-    '**/test/**',
-    '**/__fixtures__/**',
-  ],
   hostRules: [
     {
       abortIgnoreStatusCodes: [404],
@@ -122,26 +111,15 @@
       versioningTemplate: 'docker',
       matchStrings: ['image: (?<depName>traefik/mcp-server):(?<currentValue>\\S+)'],
     },
-    // Update traefik.io/{proxy,hub}-max-version annotations (and the matching test
-    // assertions) with the latest stable Traefik Proxy / Hub releases. The captured
-    // `product` routes each match to the right datasource depName.
+    // Update traefik.io/{proxy,hub}-max-version annotations with the latest stable
+    // Traefik Proxy / Hub releases. The captured `product` selects the depName.
     {
       customType: 'regex',
       datasourceTemplate: 'docker',
       depNameTemplate: '{{#if (equals (lowercase product) "hub")}}ghcr.io/traefik/traefik-hub{{else}}traefik{{/if}}',
-      managerFilePatterns: [
-        '/^traefik/Chart\\.yaml$/',
-        '/^traefik/tests/requirements-config_test\\.yaml$/',
-        '/^traefik/tests/container-config_test\\.yaml$/',
-        '/^traefik/tests/hub-proxy-mode_test\\.yaml$/',
-      ],
+      managerFilePatterns: ['/^traefik/Chart\\.yaml$/'],
       versioningTemplate: 'docker',
-      matchStrings: [
-        'traefik\\.io/(?<product>proxy|hub)-max-version:\\s*(?<currentValue>\\S+)',
-        'support Traefik (?<product>Proxy|Hub) \\S+, which is a major version above the supported (?<currentValue>v\\d+\\.\\d+\\.\\d+)',
-        // Trailing newline required, else `:v3.21.0-ea.1` is captured as `v3.21.0` and rewritten.
-        'ghcr\\.io/traefik/traefik-(?<product>hub):(?<currentValue>v\\d+\\.\\d+\\.\\d+)\\s*\\n',
-      ],
+      matchStrings: ['traefik\\.io/(?<product>proxy|hub)-max-version:\\s*(?<currentValue>\\S+)'],
     }
   ],
 }

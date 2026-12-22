@@ -345,6 +345,10 @@
                     "description": "Can be used to use globally v2 router syntax. Deprecated since v3.4 /!\\. See https://doc.traefik.io/traefik/v3.0/migration/v2-to-v3/#new-v3-syntax-notable-changes",
                     "type": "string"
                 },
+                "strictHTTPServersTransport": {
+                    "description": "Puts routers in error instead of using the default TLS config on invalid servers transports. Requires traefik v3.7.22+ or v3.8.2+.",
+                    "type": "boolean"
+                },
                 "strictTLSOptions": {
                     "description": "Disables the unsafe fallback to default TLS options on conflict, mitigating [GHSA-g55h-rg46-x9c5](https://github.com/traefik/traefik/security/advisories/GHSA-g55h-rg46-x9c5). Requires traefik v3.7.11+.",
                     "type": "boolean"
@@ -517,6 +521,18 @@
                 "abortOnPluginFailure": {
                     "description": "Defines whether all plugins must be loaded successfully for Traefik to start",
                     "type": "boolean"
+                },
+                "defaultRuntimeVersion": {
+                    "description": "Yaegi version (`v1` or `v2`) for plugins whose manifest does not set `runtimeVersion`. Requires traefik v3.8.0+.",
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "enum": [
+                        "v1",
+                        "v2",
+                        null
+                    ]
                 },
                 "fastProxy": {
                     "type": "object",
@@ -2379,6 +2395,7 @@
                                     "type": "string"
                                 },
                                 "jobLabel": {
+                                    "description": "Name of a label on the scraped Service whose value is used as the Prometheus job label. Defaults to the Service name.",
                                     "type": "string"
                                 },
                                 "metricRelabelings": {
@@ -2527,6 +2544,7 @@
                     "type": "boolean"
                 },
                 "maxUnavailable": {
+                    "description": "Maximum number or percentage of pods that can be unavailable.",
                     "type": [
                         "string",
                         "integer",
@@ -2535,6 +2553,7 @@
                     "minimum": 0
                 },
                 "minAvailable": {
+                    "description": "Minimum number or percentage of pods that must stay available.",
                     "type": [
                         "string",
                         "integer",
@@ -3037,7 +3056,7 @@
                             "type": "boolean"
                         },
                         "crossProviderNamespaces": {
-                            "description": "List of namespaces from which IngressRoute, IngressRouteTCP, IngressRouteUDP, and TraefikService are allowed to declare cross-provider references. Requires traefik v3.7.1+.",
+                            "description": "List of namespaces from which IngressRoute, IngressRouteTCP, IngressRouteUDP, and TraefikService are allowed to declare cross-provider references. Requires traefik v3.7.1+. Set `[\"\"]` to reject all (v3.7.21+, v3.8.1+).",
                             "type": "array"
                         },
                         "defaultTLSResourcesNamespace": {
@@ -3085,7 +3104,7 @@
                             ]
                         },
                         "crossProviderNamespaces": {
-                            "description": "List of namespaces from which Gateway API routes are allowed to declare TraefikService backendRef references. Requires traefik v3.7.1+.",
+                            "description": "List of namespaces from which Gateway API routes are allowed to declare TraefikService backendRef references. Requires traefik v3.7.1+. Set `[\"\"]` to reject all (v3.7.21+, v3.8.1+).",
                             "type": "array"
                         },
                         "enabled": {
@@ -3173,7 +3192,7 @@
                             "type": "boolean"
                         },
                         "crossProviderNamespaces": {
-                            "description": "List of namespaces from which Ingresses or Services are allowed to declare Middlewares, TLSOptions, or ServersTransport references. Requires traefik v3.7.1+.",
+                            "description": "List of namespaces from which Ingresses or Services are allowed to declare Middlewares, TLSOptions, or ServersTransport references. Requires traefik v3.7.1+. Set `[\"\"]` to reject all (v3.7.21+, v3.8.1+).",
                             "type": "array"
                         },
                         "disableIngressClassLookup": {
@@ -3518,7 +3537,7 @@
                     "type": "boolean"
                 },
                 "namespaced": {
-                    "description": "When set to true: \u003cbr /\u003e 1. It switches respectively the use of `ClusterRole` and `ClusterRoleBinding` to `Role` and `RoleBinding`.\u003cbr /\u003e 2. It adds `disableClusterScopeResources` on Ingress and CRD (Kubernetes) providers\u003cbr /\u003e **NOTE**: `IngressClass`, `NodePortLB` and **Gateway** provider cannot be used with namespaced RBAC. \u003cbr /\u003e **NOTE**: with Traefik Hub, a cluster-scoped `ValidatingAdmissionPolicy` is deployed by default but can be opt-out. See `hub.restrictSecretTypes`. \u003cbr /\u003e See [upstream documentation](https://doc.traefik.io/traefik/reference/install-configuration/providers/kubernetes/kubernetes-ingress/#opt-providers-kubernetesIngress-disableClusterScopeResources) for more details.",
+                    "description": "When set to true: \u003cbr /\u003e 1. It switches respectively the use of `ClusterRole` and `ClusterRoleBinding` to `Role` and `RoleBinding`.\u003cbr /\u003e 2. It adds `disableClusterScopeResources` on Ingress and CRD (Kubernetes) providers\u003cbr /\u003e **NOTE**: `NodePortLB` and **Gateway** provider cannot be used with namespaced RBAC. \u003cbr /\u003e **NOTE**: Traefik cannot read `IngressClass`, so Ingresses with `spec.ingressClassName` are ignored. With the Ingress provider, use the `kubernetes.io/ingress.class: traefik` annotation instead. \u003cbr /\u003e **NOTE**: with Traefik Hub, a cluster-scoped `ValidatingAdmissionPolicy` is deployed by default but can be opt-out. See `hub.restrictSecretTypes`. \u003cbr /\u003e See [upstream documentation](https://doc.traefik.io/traefik/reference/install-configuration/providers/kubernetes/kubernetes-ingress/#opt-providers-kubernetesIngress-disableClusterScopeResources) for more details.",
                     "type": "boolean"
                 },
                 "secretResourceNames": {
@@ -3584,6 +3603,14 @@
         "serversTransport": {
             "type": "object",
             "properties": {
+                "cipherSuites": {
+                    "description": "Cipher suites used to contact backend servers. Requires traefik v3.7.22+ or v3.8.2+.",
+                    "type": "array"
+                },
+                "curvePreferences": {
+                    "description": "Key exchanges offered to backend servers. Requires traefik v3.7.22+ or v3.8.2+.",
+                    "type": "array"
+                },
                 "forwardingTimeouts": {
                     "type": "object",
                     "properties": {
@@ -3605,6 +3632,34 @@
                         }
                     },
                     "additionalProperties": false
+                },
+                "maxVersion": {
+                    "description": "Maximum TLS version used to contact backend servers. Requires traefik v3.7.22+ or v3.8.2+.",
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "enum": [
+                        "VersionTLS10",
+                        "VersionTLS11",
+                        "VersionTLS12",
+                        "VersionTLS13",
+                        null
+                    ]
+                },
+                "minVersion": {
+                    "description": "Minimum TLS version used to contact backend servers. Requires traefik v3.7.22+ or v3.8.2+.",
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "enum": [
+                        "VersionTLS10",
+                        "VersionTLS11",
+                        "VersionTLS12",
+                        "VersionTLS13",
+                        null
+                    ]
                 }
             },
             "additionalProperties": false
@@ -3702,6 +3757,54 @@
         "startupProbe": {
             "description": "Define [Startup Probe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/#define-startup-probes)",
             "type": "object"
+        },
+        "tcpServersTransport": {
+            "type": "object",
+            "properties": {
+                "tls": {
+                    "type": "object",
+                    "properties": {
+                        "cipherSuites": {
+                            "description": "Cipher suites used to contact TCP backend servers. Requires traefik v3.7.22+ or v3.8.2+.",
+                            "type": "array"
+                        },
+                        "curvePreferences": {
+                            "description": "Key exchanges offered to TCP backend servers. Requires traefik v3.7.22+ or v3.8.2+.",
+                            "type": "array"
+                        },
+                        "maxVersion": {
+                            "description": "Maximum TLS version used to contact TCP backend servers. Requires traefik v3.7.22+ or v3.8.2+.",
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "VersionTLS10",
+                                "VersionTLS11",
+                                "VersionTLS12",
+                                "VersionTLS13",
+                                null
+                            ]
+                        },
+                        "minVersion": {
+                            "description": "Minimum TLS version used to contact TCP backend servers. Requires traefik v3.7.22+ or v3.8.2+.",
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "VersionTLS10",
+                                "VersionTLS11",
+                                "VersionTLS12",
+                                "VersionTLS13",
+                                null
+                            ]
+                        }
+                    },
+                    "additionalProperties": false
+                }
+            },
+            "additionalProperties": false
         },
         "tlsOptions": {
             "description": "TLS Options are created as [TLSOption CRDs](https://doc.traefik.io/traefik/reference/routing-configuration/kubernetes/crd/tls/tlsoption/) When using `labelSelector`, you'll need to set labels on tlsOption accordingly. See EXAMPLE.md for details.",

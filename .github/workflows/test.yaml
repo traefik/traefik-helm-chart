@@ -48,7 +48,7 @@ jobs:
         uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
         with:
           # renovate: datasource=github-releases depName=helm/helm
-          version: v4.3.2
+          version: v4.3.3
 
       - name: Install helm-unittest plugin
         env:
@@ -66,6 +66,16 @@ jobs:
 
       - name: Test changelog annotations
         run: make test-changelog
+
+      - name: Check VKS add-on definition
+        run: |
+          make test-vks-acd
+          make vks-acd
+          if [[ -n $(git status --porcelain -- traefik/Chart.yaml traefik/tests/values/vks-addon-defaults.yaml) ]]; then
+            echo "The VKS add-on definition is out of date. Run make vks-acd"
+            git diff
+            exit 1
+          fi
 
       - name: Check Renovate appVersion hints
         run: make check-renovate

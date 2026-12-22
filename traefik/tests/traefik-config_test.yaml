@@ -278,6 +278,26 @@ tests:
       - contains:
           path: spec.template.spec.containers[0].args
           content: "--providers.kubernetesgateway.crossProviderNamespaces=ns4,ns5"
+  - it: should set an empty crossProviderNamespaces to reject all cross-provider references
+    set:
+      providers:
+        kubernetesCRD:
+          crossProviderNamespaces: [""]
+        kubernetesIngress:
+          crossProviderNamespaces: [""]
+        kubernetesGateway:
+          enabled: true
+          crossProviderNamespaces: [""]
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--providers.kubernetescrd.crossProviderNamespaces="
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--providers.kubernetesingress.crossProviderNamespaces="
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--providers.kubernetesgateway.crossProviderNamespaces="
   - it: should not set crossProviderNamespaces by default
     asserts:
       - notContains:
@@ -687,6 +707,40 @@ tests:
             persistentVolumeClaim:
               claimName: plugin-storage-pvc
 
+  - it: should allow envs, mounts and fileMapping settings for plugins and localPlugins
+    set:
+      experimental:
+        plugins:
+          demo:
+            moduleName: github.com/traefik/plugindemo
+            version: v0.2.1
+            settings:
+              envs: [FOO, BAR]
+              mounts: [/data, /config:ro]
+              useUnsafe: true
+              fileMapping: true
+        localPlugins:
+          local-demo:
+            moduleName: github.com/traefik/plugindemo
+            mountPath: /plugins-local/src/github.com/traefik/plugindemo
+            type: hostPath
+            hostPath: /plugins-local/src/github.com/traefik/plugindemo
+            settings:
+              envs: [FOO]
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--experimental.plugins.demo.settings.envs=FOO,BAR"
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--experimental.plugins.demo.settings.mounts=/data,/config:ro"
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--experimental.plugins.demo.settings.fileMapping=true"
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--experimental.localPlugins.local-demo.settings.envs=FOO"
+
   - it: should allow useUnsafe option for plugins and localPlugins
     set:
       experimental:
@@ -1036,6 +1090,51 @@ tests:
     asserts:
       - notExists:
           path: spec.template.spec.containers[0].args[?(@ =~ /^--serversTransport\.forwardingTimeouts\.(readTimeout|writeTimeout)=/)]
+  - it: should have servers transports TLS options args when specified in values.yaml
+    set:
+      image.tag: v3.8.2
+      serversTransport:
+        cipherSuites: [TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256]
+        minVersion: VersionTLS12
+        maxVersion: VersionTLS13
+        curvePreferences: [X25519MLKEM768, X25519]
+      tcpServersTransport:
+        tls:
+          cipherSuites: [TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384]
+          minVersion: VersionTLS12
+          maxVersion: VersionTLS13
+          curvePreferences: [X25519MLKEM768]
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--serversTransport.cipherSuites=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256"
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--serversTransport.minVersion=VersionTLS12"
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--serversTransport.maxVersion=VersionTLS13"
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--serversTransport.curvePreferences=X25519MLKEM768,X25519"
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--tcpServersTransport.tls.cipherSuites=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--tcpServersTransport.tls.minVersion=VersionTLS12"
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--tcpServersTransport.tls.maxVersion=VersionTLS13"
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--tcpServersTransport.tls.curvePreferences=X25519MLKEM768"
+  - it: should not have servers transports TLS options args by default
+    set:
+      image.tag: v3.8.2
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].args[?(@ =~ /^--(serversTransport|tcpServersTransport\.tls)\.(cipherSuites|minVersion|maxVersion|curvePreferences)/)]
   - it: should have global aliasHeadersStrategy arg when specified in values.yaml
     set:
       image:
@@ -1389,6 +1488,20 @@ tests:
       - notContains:
           path: spec.template.spec.containers[0].args
           content: "--core.strictTLSOptions=true"
+  - it: should set strictHTTPServersTransport when enabled
+    set:
+      image.tag: v3.8.2
+      core.strictHTTPServersTransport: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--core.strictHTTPServersTransport=true"
+  - it: should not set strictHTTPServersTransport by default
+    set:
+      image.tag: v3.8.2
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].args[?(@ =~ /^--core\.strictHTTPServersTransport/)]
 
   - it: should default the Gateway provider to the chart-created GatewayClass on v3.8
     set:

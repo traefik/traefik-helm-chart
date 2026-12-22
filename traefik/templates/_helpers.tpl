@@ -227,14 +227,18 @@ It requires a dict with "Version" and "Hub".
 {{- define "traefik.proxyVersionFromHub" -}}
  {{- $version := .Version -}}
  {{- if .Hub -}}
-   {{- $hubProxyVersion := "v3.7.17" }}
+   {{- $hubProxyVersion := "v3.7.22" }}
    {{- if regexMatch "v[0-9]+.[0-9]+.[0-9]+" (default "" $version) }}
      {{- if semverCompare "<v3.21.1-0" $version }}
        {{- $hubProxyVersion = "v3.7.12" }}
      {{- else if semverCompare "<v3.21.7-0" $version }}
        {{- $hubProxyVersion = "v3.7.14" }}
-     {{- else if semverCompare ">=v3.22.0-0" $version }}
+     {{- else if semverCompare "<v3.21.15-0" $version }}
+       {{- $hubProxyVersion = "v3.7.17" }}
+     {{- else if semverCompare ">=v3.22.0-0 <v3.22.0-rc.2" $version }}
        {{- $hubProxyVersion = "v3.8.0-rc.1" }}
+     {{- else if semverCompare ">=v3.22.0-rc.2" $version }}
+       {{- $hubProxyVersion = "v3.8.2" }}
      {{- end -}}
    {{- end -}}
    {{- $hubProxyVersion }}
@@ -247,6 +251,7 @@ It requires a dict with "Version" and "Hub".
 {{/*
 Gateway API CRD version to install for the effective Proxy version.
 Hub images use the embedded Proxy version resolved by traefik.proxyVersion.
+When the version for the default Proxy changes, review the Gateway provider default in traefik/vks/addon-config-definition.yaml and the Gateway API check in traefik/vks/README.md.
 */}}
 {{- define "traefik.gatewayAPIVersion" -}}
   {{- $version := include "traefik.proxyVersion" . -}}
@@ -614,6 +619,13 @@ A driver is what enables transparency logs, so this doubles as the feature switc
 {{- end -}}
 
 {{/*
+Return "true" when a value is set: not nil and not an empty string. 0 counts as set.
+*/}}
+{{- define "traefik.isSet" -}}
+{{- if and (ne . nil) (ne (toString .) "") -}}true{{- end -}}
+{{- end -}}
+
+{{/*
 Return a struct of all enabled ports (as yaml string)
 */}}
 {{- define "traefik.enabledPorts" }}
@@ -624,4 +636,22 @@ Return a struct of all enabled ports (as yaml string)
   {{- end }}
  {{- end }}
 {{- toYaml $ports }}
+{{- end -}}
+
+{{/* Plugin settings CLI args. Expects a dict: prefix, settings. */}}
+{{- define "traefik.pluginSettingsArgs" -}}
+  {{- with .settings }}
+    {{- with .envs }}
+          - "--{{ $.prefix }}.settings.envs={{ join "," . }}"
+    {{- end }}
+    {{- with .mounts }}
+          - "--{{ $.prefix }}.settings.mounts={{ join "," . }}"
+    {{- end }}
+    {{- if .useUnsafe }}
+          - "--{{ $.prefix }}.settings.useUnsafe=true"
+    {{- end }}
+    {{- if .fileMapping }}
+          - "--{{ $.prefix }}.settings.fileMapping=true"
+    {{- end }}
+  {{- end }}
 {{- end -}}

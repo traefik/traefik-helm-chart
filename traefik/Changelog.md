@@ -1,5 +1,208 @@
 # Change Log
 
+## 43.3.1  ![AppVersion: v3.8.2](https://img.shields.io/static/v1?label=AppVersion&message=v3.8.2&color=success&logo=) ![Kubernetes: >=1.30.0-0](https://img.shields.io/static/v1?label=Kubernetes&message=%3E%3D1.30.0-0&color=informational&logo=kubernetes) ![Helm: v3](https://img.shields.io/static/v1?label=Helm&message=v3&color=informational&logo=helm)
+
+**Release date:** 2026-12-17
+
+* feat(hub): support traefik hub v3.21.16
+* chore(release): publish 43.3.1
+
+
+
+## 43.3.0  ![AppVersion: v3.8.2](https://img.shields.io/static/v1?label=AppVersion&message=v3.8.2&color=success&logo=) ![Kubernetes: >=1.30.0-0](https://img.shields.io/static/v1?label=Kubernetes&message=%3E%3D1.30.0-0&color=informational&logo=kubernetes) ![Helm: v3](https://img.shields.io/static/v1?label=Helm&message=v3&color=informational&logo=helm)
+
+**Release date:** 2026-12-14
+
+* feat(serversTransport): ✨ support TLS options for HTTP and TCP servers transports
+* feat(deps): update traefik docker tag to v3.8.2
+* feat(core): ✨ support strictHTTPServersTransport
+* chore(release): 🚀 publish 43.3.0
+
+### Default value changes
+
+```diff
+diff --git a/traefik/values.yaml b/traefik/values.yaml
+index c851356..ca96df6 100644
+--- a/traefik/values.yaml
++++ b/traefik/values.yaml
+@@ -143,6 +143,8 @@ core:  # @schema additionalProperties: false
+   defaultRuleSyntax: ""
+   # -- Disables the unsafe fallback to default TLS options on conflict, mitigating [GHSA-g55h-rg46-x9c5](https://github.com/traefik/traefik/security/advisories/GHSA-g55h-rg46-x9c5). Requires traefik v3.7.11+.
+   strictTLSOptions: false
++  # -- Puts routers in error instead of using the default TLS config on invalid servers transports. Requires traefik v3.7.22+ or v3.8.2+.
++  strictHTTPServersTransport: false
+ 
+ # Traefik experimental features
+ experimental:
+@@ -946,6 +948,27 @@ serversTransport:
+     # -- Timeout for transmitting a request to the proxied server (v3.8+). `0` disables it.
+     # @default -- 0s
+     writeTimeout:
++  # -- Cipher suites used to contact backend servers. Requires traefik v3.7.22+ or v3.8.2+.
++  cipherSuites: []
++  # -- Minimum TLS version used to contact backend servers. Requires traefik v3.7.22+ or v3.8.2+.
++  minVersion:  # @schema enum:["VersionTLS10", "VersionTLS11", "VersionTLS12", "VersionTLS13", null]; type:[string, null]
++  # -- Maximum TLS version used to contact backend servers. Requires traefik v3.7.22+ or v3.8.2+.
++  maxVersion:  # @schema enum:["VersionTLS10", "VersionTLS11", "VersionTLS12", "VersionTLS13", null]; type:[string, null]
++  # -- Key exchanges offered to backend servers. Requires traefik v3.7.22+ or v3.8.2+.
++  curvePreferences: []
++
++# @schema additionalProperties: false
++tcpServersTransport:
++  # @schema additionalProperties: false
++  tls:
++    # -- Cipher suites used to contact TCP backend servers. Requires traefik v3.7.22+ or v3.8.2+.
++    cipherSuites: []
++    # -- Minimum TLS version used to contact TCP backend servers. Requires traefik v3.7.22+ or v3.8.2+.
++    minVersion:  # @schema enum:["VersionTLS10", "VersionTLS11", "VersionTLS12", "VersionTLS13", null]; type:[string, null]
++    # -- Maximum TLS version used to contact TCP backend servers. Requires traefik v3.7.22+ or v3.8.2+.
++    maxVersion:  # @schema enum:["VersionTLS10", "VersionTLS11", "VersionTLS12", "VersionTLS13", null]; type:[string, null]
++    # -- Key exchanges offered to TCP backend servers. Requires traefik v3.7.22+ or v3.8.2+.
++    curvePreferences: []
+ 
+ # -- Additional arguments to be passed at Traefik's binary
+ # See [CLI Reference](https://docs.traefik.io/reference/static-configuration/cli/)
+```
+
+
+## 43.2.0  ![AppVersion: v3.8.1](https://img.shields.io/static/v1?label=AppVersion&message=v3.8.1&color=success&logo=) ![Kubernetes: >=1.30.0-0](https://img.shields.io/static/v1?label=Kubernetes&message=%3E%3D1.30.0-0&color=informational&logo=kubernetes) ![Helm: v3](https://img.shields.io/static/v1?label=Helm&message=v3&color=informational&logo=helm)
+
+**Release date:** 2026-12-10
+
+* feat(plugins): support experimental.defaultRuntimeVersion
+* feat(plugins): support envs, mounts and fileMapping settings
+* feat(hub): 🚀 support traefik hub v3.21.15
+* feat(deps): update traefik docker tag to v3.8.1
+* feat(CRDs): ✨ add TLS options to ServersTransport and ServersTransportTCP
+* docs(rbac): IngressClass limit with namespaced RBAC
+* docs(providers): document how to reject all cross-provider references
+* docs(gateway): fix ListenerTLSConfig link in values
+* chore(release): 🚀 publish 43.2.0
+* chore(deps): update jnorwood/helm-docs docker tag to v1.15.1
+
+**Upgrade Notes**
+
+1. This release includes a CRD update. See chart [UPGRADING](https://github.com/traefik/traefik-helm-chart?tab=readme-ov-file#upgrading) instructions. ([#2161](https://github.com/traefik/traefik-helm-chart/pull/2161))
+
+### Default value changes
+
+```diff
+diff --git a/traefik/values.yaml b/traefik/values.yaml
+index 8e89351..c851356 100644
+--- a/traefik/values.yaml
++++ b/traefik/values.yaml
+@@ -148,6 +148,8 @@ core:  # @schema additionalProperties: false
+ experimental:
+   # -- Defines whether all plugins must be loaded successfully for Traefik to start
+   abortOnPluginFailure: false
++  # -- Yaegi version (`v1` or `v2`) for plugins whose manifest does not set `runtimeVersion`. Requires traefik v3.8.0+.
++  defaultRuntimeVersion:  # @schema enum:["v1", "v2", null]; type:[string, null]
+   fastProxy:
+     # -- Enables the FastProxy implementation.
+     enabled: false
+@@ -205,7 +207,7 @@ gateway:
+     #   protocol: HTTPS
+     #   # -- Routes are restricted to namespace of the gateway [by default](https://gateway-api.sigs.k8s.io/reference/api-spec/1.7/spec/#fromnamespaces)
+     #   namespacePolicy:
+-    #   # -- Add certificates for TLS or HTTPS protocols. See [GatewayTLSConfig](https://gateway-api.sigs.k8s.io/reference/api-spec/1.7/spec/#gatewaytlsconfig)
++    #   # -- Add certificates for TLS or HTTPS protocols. See [ListenerTLSConfig](https://gateway-api.sigs.k8s.io/reference/api-spec/1.7/spec/#listenertlsconfig)
+     #   certificateRefs:
+     #   # -- TLS behavior for the TLS session initiated by the client. See [TLSModeType](https://gateway-api.sigs.k8s.io/reference/api-spec/1.7/spec/#tlsmodetype).
+     #   mode:
+@@ -327,7 +329,7 @@ providers:
+     allowExternalNameServices: false
+     # -- Allows to return 503 when there are no endpoints available
+     allowEmptyServices: true
+-    # -- List of namespaces from which IngressRoute, IngressRouteTCP, IngressRouteUDP, and TraefikService are allowed to declare cross-provider references. Requires traefik v3.7.1+.
++    # -- List of namespaces from which IngressRoute, IngressRouteTCP, IngressRouteUDP, and TraefikService are allowed to declare cross-provider references. Requires traefik v3.7.1+. Set `[""]` to reject all (v3.7.21+, v3.8.1+).
+     crossProviderNamespaces: []
+     # -- Restricts the namespace where the cluster-wide TLSOption and TLSStore named `default` can be defined. When empty, any namespace is allowed. Requires traefik v3.7.11+.
+     defaultTLSResourcesNamespace: ""
+@@ -350,7 +352,7 @@ providers:
+     allowExternalNameServices: false
+     # -- Allows to return 503 when there are no endpoints available
+     allowEmptyServices: true
+-    # -- List of namespaces from which Ingresses or Services are allowed to declare Middlewares, TLSOptions, or ServersTransport references. Requires traefik v3.7.1+.
++    # -- List of namespaces from which Ingresses or Services are allowed to declare Middlewares, TLSOptions, or ServersTransport references. Requires traefik v3.7.1+. Set `[""]` to reject all (v3.7.21+, v3.8.1+).
+     crossProviderNamespaces: []
+     # -- Only for Traefik v3.0, Deprecated since v3.1. See [upstream documentation](https://doc.traefik.io/traefik/v3.0/providers/kubernetes-ingress/#disableingressclasslookup)
+     disableIngressClassLookup: false
+@@ -384,7 +386,7 @@ providers:
+   kubernetesGateway:
+     # -- Enable Traefik Gateway provider for Gateway API
+     enabled: false
+-    # -- List of namespaces from which Gateway API routes are allowed to declare TraefikService backendRef references. Requires traefik v3.7.1+.
++    # -- List of namespaces from which Gateway API routes are allowed to declare TraefikService backendRef references. Requires traefik v3.7.1+. Set `[""]` to reject all (v3.7.21+, v3.8.1+).
+     crossProviderNamespaces: []
+     # -- Toggles support for Experimental Channel resources. Required for TCPRoute before Proxy v3.8.
+     experimentalChannel: false
+@@ -1266,7 +1268,8 @@ rbac:  # @schema additionalProperties: false
+   # -- When set to true: <br />
+   # 1. It switches respectively the use of `ClusterRole` and `ClusterRoleBinding` to `Role` and `RoleBinding`.<br />
+   # 2. It adds `disableClusterScopeResources` on Ingress and CRD (Kubernetes) providers<br />
+-  # **NOTE**: `IngressClass`, `NodePortLB` and **Gateway** provider cannot be used with namespaced RBAC. <br />
++  # **NOTE**: `NodePortLB` and **Gateway** provider cannot be used with namespaced RBAC. <br />
++  # **NOTE**: Traefik cannot read `IngressClass`, so Ingresses with `spec.ingressClassName` are ignored. With the Ingress provider, use the `kubernetes.io/ingress.class: traefik` annotation instead. <br />
+   # **NOTE**: with Traefik Hub, a cluster-scoped `ValidatingAdmissionPolicy` is deployed by default but can be opt-out. See `hub.restrictSecretTypes`. <br />
+   # See [upstream documentation](https://doc.traefik.io/traefik/reference/install-configuration/providers/kubernetes/kubernetes-ingress/#opt-providers-kubernetesIngress-disableClusterScopeResources) for more details.
+   namespaced: false
+```
+
+
+## 43.1.0  ![AppVersion: v3.8.0](https://img.shields.io/static/v1?label=AppVersion&message=v3.8.0&color=success&logo=) ![Kubernetes: >=1.30.0-0](https://img.shields.io/static/v1?label=Kubernetes&message=%3E%3D1.30.0-0&color=informational&logo=kubernetes) ![Helm: v3](https://img.shields.io/static/v1?label=Helm&message=v3&color=informational&logo=helm)
+
+**Release date:** 2026-12-04
+
+* feat(vks): add the VMware VKS add-on definition
+* chore(release): 🚀 publish 43.1.0
+
+
+
+## 43.0.1  ![AppVersion: v3.8.0](https://img.shields.io/static/v1?label=AppVersion&message=v3.8.0&color=success&logo=) ![Kubernetes: >=1.30.0-0](https://img.shields.io/static/v1?label=Kubernetes&message=%3E%3D1.30.0-0&color=informational&logo=kubernetes) ![Helm: v3](https://img.shields.io/static/v1?label=Helm&message=v3&color=informational&logo=helm)
+
+**Release date:** 2026-12-04
+
+* fix(servicemonitor): only set jobLabel when configured
+* fix(rbac): only allow reading pods in the release namespace
+* fix(pdb): fail when minAvailable and maxUnavailable are both set
+* feat(hub): :rocket: support traefik hub v3.21.14
+* feat(CRDs): update Traefik Hub to v1.37.0
+* ci(renovate): stop updating test files
+* chore(release): 🚀 publish 43.0.1
+
+**Upgrade Notes**
+
+1. This release includes a CRD update. See chart [UPGRADING](https://github.com/traefik/traefik-helm-chart?tab=readme-ov-file#upgrading) instructions. ([#2132](https://github.com/traefik/traefik-helm-chart/pull/2132))
+2. **PodDisruptionBudget**: setting both `podDisruptionBudget.minAvailable` and `podDisruptionBudget.maxUnavailable` now fails. Keep only one. ([#2140](https://github.com/traefik/traefik-helm-chart/pull/2140))
+
+### Default value changes
+
+```diff
+diff --git a/traefik/values.yaml b/traefik/values.yaml
+index 698525a..8e89351 100644
+--- a/traefik/values.yaml
++++ b/traefik/values.yaml
+@@ -124,7 +124,9 @@ deployment:
+ # @default -- See _values.yaml_
+ podDisruptionBudget:  # @schema additionalProperties: false
+   enabled: false
++  # -- (string/int) Maximum number or percentage of pods that can be unavailable.
+   maxUnavailable:  # @schema type:[string, integer, null];minimum:0
++  # -- (string/int) Minimum number or percentage of pods that must stay available.
+   minAvailable:    # @schema type:[string, integer, null];minimum:0
+   # -- Set [unhealthy pod eviction policy](https://kubernetes.io/docs/tasks/run-application/configure-pdb/#unhealthy-pod-eviction-policy). When unset, Kubernetes uses IfHealthyBudget.
+   unhealthyPodEvictionPolicy:  # @schema enum:[IfHealthyBudget, AlwaysAllow, null]; type:[string, null]
+@@ -721,6 +723,7 @@ metrics:
+       apiVersion: "monitoring.coreos.com/v1"
+       metricRelabelings: []
+       relabelings: []
++      # -- Name of a label on the scraped Service whose value is used as the Prometheus job label. Defaults to the Service name.
+       jobLabel: ""
+       interval: ""
+       honorLabels: false
+```
+
+
 ## 43.0.0  ![AppVersion: v3.8.0](https://img.shields.io/static/v1?label=AppVersion&message=v3.8.0&color=success&logo=) ![Kubernetes: >=1.30.0-0](https://img.shields.io/static/v1?label=Kubernetes&message=%3E%3D1.30.0-0&color=informational&logo=kubernetes) ![Helm: v3](https://img.shields.io/static/v1?label=Helm&message=v3&color=informational&logo=helm)
 
 **Release date:** 2026-11-24

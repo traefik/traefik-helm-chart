@@ -96,14 +96,14 @@ tests:
         tag: v99.0.0
     asserts:
       - failedTemplate:
-          errorMessage: "ERROR: This Chart does not support Traefik Proxy v99.0.0, which is a major version above the supported v3.8.0."
+          errorPattern: "ERROR: This Chart does not support Traefik Proxy v99.0.0, which is a major version above the supported v\\d+\\.\\d+\\.\\d+\\.$"
   - it: should fail when trying to use this Chart with a Proxy major pre-release above max
     set:
       image:
         tag: v4.0.0-rc.1
     asserts:
       - failedTemplate:
-          errorMessage: "ERROR: This Chart does not support Traefik Proxy v4.0.0-rc.1, which is a major version above the supported v3.8.0."
+          errorPattern: "ERROR: This Chart does not support Traefik Proxy v4.0.0-rc.1, which is a major version above the supported v\\d+\\.\\d+\\.\\d+\\.$"
   - it: should not fail when trying to use this Chart with an ea Proxy version above max
     set:
       image:
@@ -181,7 +181,7 @@ tests:
         token: xxx
     asserts:
       - failedTemplate:
-          errorMessage: "ERROR: This Chart does not support Traefik Hub v99.0.0, which is a major version above the supported v3.21.13."
+          errorPattern: "ERROR: This Chart does not support Traefik Hub v99.0.0, which is a major version above the supported v\\d+\\.\\d+\\.\\d+\\.$"
   - it: should not fail when trying to use this Chart with an ea Hub version above max
     set:
       image:
@@ -611,6 +611,30 @@ tests:
     asserts:
       - failedTemplate:
           errorMessage: "ERROR: providers.kubernetesGateway.qps and .burst are only available for traefik >= v3.7.3."
+  - it: should fail when using plugin fileMapping setting on traefik < 3.8.0
+    set:
+      image.tag: v3.7.21
+      experimental.plugins.demo:
+        moduleName: github.com/traefik/plugindemo
+        version: v0.2.1
+        settings:
+          fileMapping: true
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: experimental.plugins.demo.settings.fileMapping is only available for traefik >= v3.8.0."
+  - it: should fail when using experimental.defaultRuntimeVersion on traefik < 3.8.0
+    set:
+      image.tag: v3.7.21
+      experimental.defaultRuntimeVersion: v2
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: experimental.defaultRuntimeVersion is only available for traefik >= v3.8.0."
+  - it: should not fail when using experimental.defaultRuntimeVersion on traefik >= 3.8.0
+    set:
+      image.tag: v3.8.0
+      experimental.defaultRuntimeVersion: v2
+    asserts:
+      - notFailedTemplate: {}
   - it: should fail when using kubernetesGateway retryMaxRequestBodyBytes on traefik < 3.8.0
     set:
       image.tag: v3.7.17
@@ -744,6 +768,113 @@ tests:
     set:
       image.tag: v3.8.0-rc.1
       serversTransport.forwardingTimeouts.readTimeout: 30s
+    asserts:
+      - notFailedTemplate: {}
+  - it: should fail when using serversTransport TLS options on traefik < 3.7.22
+    set:
+      image.tag: v3.7.21
+      serversTransport.minVersion: VersionTLS12
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: serversTransport and tcpServersTransport.tls cipherSuites, minVersion, maxVersion and curvePreferences are only available for traefik >= v3.7.22 or >= v3.8.2."
+  - it: should fail when using tcpServersTransport TLS options on traefik v3.8.1
+    set:
+      image.tag: v3.8.1
+      tcpServersTransport.tls.curvePreferences: [X25519MLKEM768]
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: serversTransport and tcpServersTransport.tls cipherSuites, minVersion, maxVersion and curvePreferences are only available for traefik >= v3.7.22 or >= v3.8.2."
+  - it: should not fail when using servers transports TLS options on traefik v3.7.22
+    set:
+      image.tag: v3.7.22
+      serversTransport.cipherSuites: [TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384]
+      tcpServersTransport.tls.maxVersion: VersionTLS13
+    asserts:
+      - notFailedTemplate: {}
+  - it: should not fail when using servers transports TLS options on traefik v3.8.2
+    set:
+      image.tag: v3.8.2
+      serversTransport.minVersion: VersionTLS12
+      tcpServersTransport.tls.cipherSuites: [TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384]
+    asserts:
+      - notFailedTemplate: {}
+  - it: should fail when using servers transports TLS options on traefik-hub v3.21.14
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: v3.21.14
+      hub.token: xxx
+      serversTransport.minVersion: VersionTLS12
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: serversTransport and tcpServersTransport.tls cipherSuites, minVersion, maxVersion and curvePreferences are only available for traefik >= v3.7.22 or >= v3.8.2."
+  - it: should fail when using servers transports TLS options on traefik-hub v3.22.0-rc.1
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: v3.22.0-rc.1
+      hub.token: xxx
+      tcpServersTransport.tls.minVersion: VersionTLS12
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: serversTransport and tcpServersTransport.tls cipherSuites, minVersion, maxVersion and curvePreferences are only available for traefik >= v3.7.22 or >= v3.8.2."
+  - it: should not fail when using servers transports TLS options on traefik-hub v3.21.15
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: v3.21.15
+      hub.token: xxx
+      serversTransport.minVersion: VersionTLS12
+      tcpServersTransport.tls.minVersion: VersionTLS12
+    asserts:
+      - notFailedTemplate: {}
+  - it: should not fail when using servers transports TLS options on traefik-hub v3.22.0-rc.2
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: v3.22.0-rc.2
+      hub.token: xxx
+      serversTransport.minVersion: VersionTLS12
+      tcpServersTransport.tls.minVersion: VersionTLS12
+    asserts:
+      - notFailedTemplate: {}
+  - it: should fail validation for an invalid serversTransport.minVersion
+    set:
+      image.tag: v3.8.2
+      serversTransport.minVersion: TLS1.2
+    asserts:
+      - failedTemplate:
+          errorPattern: "serversTransport/minVersion.*value must be one of"
+  - it: should fail validation for an invalid serversTransport.maxVersion
+    set:
+      image.tag: v3.8.2
+      serversTransport.maxVersion: TLS1.3
+    asserts:
+      - failedTemplate:
+          errorPattern: "serversTransport/maxVersion.*value must be one of"
+  - it: should fail validation for an invalid tcpServersTransport.tls.minVersion
+    set:
+      image.tag: v3.8.2
+      tcpServersTransport.tls.minVersion: TLS1.2
+    asserts:
+      - failedTemplate:
+          errorPattern: "tcpServersTransport/tls/minVersion.*value must be one of"
+  - it: should fail validation for an invalid tcpServersTransport.tls.maxVersion
+    set:
+      image.tag: v3.8.2
+      tcpServersTransport.tls.maxVersion: TLS1.3
+    asserts:
+      - failedTemplate:
+          errorPattern: "tcpServersTransport/tls/maxVersion.*value must be one of"
+  - it: should not fail with empty servers transports TLS options on traefik v3.8.1
+    set:
+      image.tag: v3.8.1
+      serversTransport.cipherSuites: []
+      tcpServersTransport.tls.minVersion: null
     asserts:
       - notFailedTemplate: {}
   - it: should fail when using global aliasHeadersStrategy on traefik v3.7.16
@@ -1217,6 +1348,84 @@ tests:
     asserts:
       - failedTemplate:
           errorMessage: "ERROR: core.strictTLSOptions is only available for traefik >= v3.7.11."
+  - it: should fail when using strictHTTPServersTransport on Traefik Proxy < v3.7.22
+    set:
+      image.tag: v3.7.21
+      core.strictHTTPServersTransport: true
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: core.strictHTTPServersTransport is only available for traefik >= v3.7.22 or >= v3.8.2."
+  - it: should fail when using strictHTTPServersTransport on Traefik Proxy v3.8.1
+    set:
+      image.tag: v3.8.1
+      core.strictHTTPServersTransport: true
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: core.strictHTTPServersTransport is only available for traefik >= v3.7.22 or >= v3.8.2."
+  - it: should fail when using strictHTTPServersTransport on traefik-hub v3.21.14
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: v3.21.14
+      hub.token: xxx
+      core.strictHTTPServersTransport: true
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: core.strictHTTPServersTransport is only available for traefik >= v3.7.22 or >= v3.8.2."
+  - it: should fail when using strictHTTPServersTransport on traefik-hub v3.22.0-rc.1
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: v3.22.0-rc.1
+      hub.token: xxx
+      core.strictHTTPServersTransport: true
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: core.strictHTTPServersTransport is only available for traefik >= v3.7.22 or >= v3.8.2."
+  - it: should pass when using strictHTTPServersTransport on Traefik Proxy v3.7.22
+    set:
+      image.tag: v3.7.22
+      core.strictHTTPServersTransport: true
+    asserts:
+      - notFailedTemplate: {}
+  - it: should pass when using strictHTTPServersTransport on Traefik Proxy v3.8.2
+    set:
+      image.tag: v3.8.2
+      core.strictHTTPServersTransport: true
+    asserts:
+      - notFailedTemplate: {}
+  - it: should pass when using strictHTTPServersTransport on traefik-hub v3.21.15
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: v3.21.15
+      hub.token: xxx
+      core.strictHTTPServersTransport: true
+    asserts:
+      - notFailedTemplate: {}
+  - it: should pass when using strictHTTPServersTransport on a non-semver traefik-hub tag
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: latest
+      hub.token: xxx
+      core.strictHTTPServersTransport: true
+    asserts:
+      - notFailedTemplate: {}
+  - it: should pass when using strictHTTPServersTransport on traefik-hub v3.22.0-rc.2
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: v3.22.0-rc.2
+      hub.token: xxx
+      core.strictHTTPServersTransport: true
+    asserts:
+      - notFailedTemplate: {}
   - it: should pass when using the v3.7.11 CRD naming and TLS options on Traefik Proxy >= v3.7.11
     set:
       image:
@@ -1464,5 +1673,43 @@ tests:
       image.tag: v3.8.0
       providers.kubernetesGateway.enabled: true
       gateway.allowedListeners.namespaces.from: All
+    asserts:
+      - notFailedTemplate: {}
+
+  - it: should fail when podDisruptionBudget.minAvailable and maxUnavailable are both set
+    set:
+      podDisruptionBudget:
+        enabled: true
+        minAvailable: 1
+        maxUnavailable: 1
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: podDisruptionBudget.minAvailable and podDisruptionBudget.maxUnavailable cannot be used together."
+
+  - it: should fail when podDisruptionBudget.minAvailable is 0 and maxUnavailable is set
+    set:
+      podDisruptionBudget:
+        enabled: true
+        minAvailable: 0
+        maxUnavailable: 1
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: podDisruptionBudget.minAvailable and podDisruptionBudget.maxUnavailable cannot be used together."
+
+  - it: should accept podDisruptionBudget.minAvailable with an empty maxUnavailable
+    set:
+      podDisruptionBudget:
+        enabled: true
+        minAvailable: 1
+        maxUnavailable: ""
+    asserts:
+      - notFailedTemplate: {}
+
+  - it: should accept both podDisruptionBudget fields when the PodDisruptionBudget is disabled
+    set:
+      podDisruptionBudget:
+        enabled: false
+        minAvailable: 1
+        maxUnavailable: 1
     asserts:
       - notFailedTemplate: {}

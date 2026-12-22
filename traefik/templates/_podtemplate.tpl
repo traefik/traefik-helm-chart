@@ -32,7 +32,7 @@
       {{- end }}
       serviceAccountName: {{ include "traefik.serviceAccountName" . }}
       automountServiceAccountToken: true
-      terminationGracePeriodSeconds: {{ default 60 .Values.deployment.terminationGracePeriodSeconds }}
+      terminationGracePeriodSeconds: {{ ternary 60 .Values.deployment.terminationGracePeriodSeconds (kindIs "invalid" .Values.deployment.terminationGracePeriodSeconds) }}
       hostNetwork: {{ .Values.hostNetwork }}
       {{- if not (kindIs "invalid" .Values.deployment.hostUsers) }}
       hostUsers: {{ .Values.deployment.hostUsers }}
@@ -226,6 +226,20 @@
           - "--serversTransport.forwardingTimeouts.writeTimeout={{ if kindIs "float64" . }}{{ printf "%.0f" . }}{{ else }}{{ . }}{{ end }}"
            {{- end }}
           {{- end }}
+          {{- range $path, $tls := dict "serversTransport" .Values.serversTransport "tcpServersTransport.tls" .Values.tcpServersTransport.tls }}
+           {{- with $tls.cipherSuites }}
+          - "--{{ $path }}.cipherSuites={{ join "," . }}"
+           {{- end }}
+           {{- with $tls.minVersion }}
+          - "--{{ $path }}.minVersion={{ . }}"
+           {{- end }}
+           {{- with $tls.maxVersion }}
+          - "--{{ $path }}.maxVersion={{ . }}"
+           {{- end }}
+           {{- with $tls.curvePreferences }}
+          - "--{{ $path }}.curvePreferences={{ join "," . }}"
+           {{- end }}
+          {{- end }}
           {{- range $name, $config := $enabledPorts }}
             {{- $entryPoints := (empty $config.uplink) | ternary "entryPoints" "hub.uplinkEntryPoints" }}
             {{- $hostIP := "" }}
@@ -274,6 +288,9 @@
            {{- end }}
            {{- if .strictTLSOptions }}
           - "--core.strictTLSOptions=true"
+           {{- end }}
+           {{- if .strictHTTPServersTransport }}
+          - "--core.strictHTTPServersTransport=true"
            {{- end }}
           {{- end }}
 
@@ -479,24 +496,19 @@
            {{- if hasKey $plugin "hash" }}
           - "--experimental.plugins.{{ $pluginName }}.hash={{ $plugin.hash }}"
            {{- end }}
-           {{- $settings := (get $plugin "settings") | default dict }}
-           {{- $useUnsafe := (get $settings "useUnsafe") | default false }}
-           {{- if $useUnsafe }}
-          - "--experimental.plugins.{{ $pluginName }}.settings.useUnsafe=true"
-           {{- end }}
+          {{- include "traefik.pluginSettingsArgs" (dict "prefix" (printf "experimental.plugins.%s" $pluginName) "settings" $plugin.settings) }}
           {{- end }}
           {{- range $localPluginName, $localPlugin := .Values.experimental.localPlugins }}
           {{- if not (hasKey $localPlugin "moduleName") }}
             {{- fail  (printf "ERROR: local plugin %s is missing moduleName!" $localPluginName) }}
           {{- end }}
           - "--experimental.localPlugins.{{ $localPluginName }}.moduleName={{ $localPlugin.moduleName }}"
-           {{- $settings := (get $localPlugin "settings") | default dict }}
-           {{- $useUnsafe := (get $settings "useUnsafe") | default false }}
-           {{- if $useUnsafe }}
-          - "--experimental.localPlugins.{{ $localPluginName }}.settings.useUnsafe=true"
-           {{- end }}
+          {{- include "traefik.pluginSettingsArgs" (dict "prefix" (printf "experimental.localPlugins.%s" $localPluginName) "settings" $localPlugin.settings) }}
           {{- end }}
 
+          {{- with .Values.experimental.defaultRuntimeVersion }}
+          - "--experimental.defaultRuntimeVersion={{ . }}"
+          {{- end }}
           {{- if .Values.experimental.abortOnPluginFailure }}
           - "--experimental.abortonpluginfailure={{ .Values.experimental.abortOnPluginFailure }}"
           {{- end }}

@@ -27,6 +27,10 @@
   {{- fail "ERROR: The Gateway 'defaultScope' field is experimental. Enable it by setting providers.kubernetesGateway.experimentalChannel=true" }}
 {{- end }}
 
+{{- if and .Values.podDisruptionBudget.enabled (include "traefik.isSet" .Values.podDisruptionBudget.minAvailable) (include "traefik.isSet" .Values.podDisruptionBudget.maxUnavailable) }}
+  {{- fail "ERROR: podDisruptionBudget.minAvailable and podDisruptionBudget.maxUnavailable cannot be used together." }}
+{{- end }}
+
 {{- if .Values.rbac.namespaced }}
   {{- if .Values.providers.kubernetesGateway.enabled }}
     {{- fail "ERROR: Kubernetes Gateway provider requires ClusterRole. RBAC cannot be namespaced." }}
@@ -66,6 +70,14 @@
   {{- fail "ERROR: otlp on logs or access logs is an experimental feature and needs experimental.otlpLogs=true." }}
 {{- end }}
 
+{{- range $kind := list "plugins" "localPlugins" }}
+  {{- range $name, $plugin := index $.Values.experimental $kind }}
+    {{- if and (($plugin).settings).fileMapping (semverCompare "<v3.8.0-0" $version) }}
+      {{- fail (printf "ERROR: experimental.%s.%s.settings.fileMapping is only available for traefik >= v3.8.0." $kind $name) }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+
 {{- if and (semverCompare "<v3.7.3-0" $version) .Values.accessLog.fields.queryParameters.defaultMode }}
   {{- fail "ERROR: accesslog.fields.queryParameters.defaultmode is only available for traefik >= v3.7.3." }}
 {{- end }}
@@ -73,6 +85,12 @@
 {{- with .Values.serversTransport.forwardingTimeouts }}
   {{- if and (semverCompare "<v3.8.0-0" $version) (or .readTimeout .writeTimeout) }}
     {{- fail "ERROR: serversTransport.forwardingTimeouts.readTimeout and .writeTimeout are only available for traefik >= v3.8.0." }}
+  {{- end }}
+{{- end }}
+
+{{- range $tls := list .Values.serversTransport .Values.tcpServersTransport.tls }}
+  {{- if and (or $tls.cipherSuites $tls.minVersion $tls.maxVersion $tls.curvePreferences) (semverCompare "<v3.7.22-0 || >=v3.8.0-0 <v3.8.2-0" $version) }}
+    {{- fail "ERROR: serversTransport and tcpServersTransport.tls cipherSuites, minVersion, maxVersion and curvePreferences are only available for traefik >= v3.7.22 or >= v3.8.2." }}
   {{- end }}
 {{- end }}
 
@@ -120,6 +138,10 @@
   {{- end }}
 {{- end }}
 
+{{- if and .Values.experimental.defaultRuntimeVersion (semverCompare "<v3.8.0-0" $version) }}
+  {{- fail "ERROR: experimental.defaultRuntimeVersion is only available for traefik >= v3.8.0." }}
+{{- end }}
+
 {{- with .Values.providers.kubernetesGateway }}
   {{- if .enabled }}
     {{- if and .gatewayClass .labelSelector }}
@@ -148,6 +170,10 @@
 
 {{- if and (semverCompare "<v3.7.11-0" $version) .Values.core.strictTLSOptions }}
   {{- fail "ERROR: core.strictTLSOptions is only available for traefik >= v3.7.11." }}
+{{- end }}
+
+{{- if and .Values.core.strictHTTPServersTransport (semverCompare "<v3.7.22-0 || >=v3.8.0-0 <v3.8.2-0" $version) }}
+  {{- fail "ERROR: core.strictHTTPServersTransport is only available for traefik >= v3.7.22 or >= v3.8.2." }}
 {{- end }}
 
 {{- range $name, $config := $enabledPorts }}

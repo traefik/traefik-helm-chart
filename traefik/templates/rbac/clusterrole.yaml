@@ -31,12 +31,6 @@ rules:
   - apiGroups:
       - ""
     resources:
-      - pods
-    verbs:
-      - get
-  - apiGroups:
-      - ""
-    resources:
       - secrets
     verbs:
       - get
@@ -210,9 +204,6 @@ rules:
       - ""
     resources:
       - namespaces
-    {{- if .Values.hub.apimanagement.enabled }}
-      - pods
-    {{- end }}
     verbs:
       - get
       - list

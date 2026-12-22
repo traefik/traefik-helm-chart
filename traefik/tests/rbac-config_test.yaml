@@ -16,10 +16,10 @@ tests:
           of: ClusterRoleBinding
         template: rbac/clusterrolebinding.yaml
       - hasDocuments:
-          count: 0
+          count: 1
         template: rbac/role.yaml
       - hasDocuments:
-          count: 0
+          count: 1
         template: rbac/rolebinding.yaml
       - isKind:
           of: ServiceAccount
@@ -566,20 +566,105 @@ tests:
               - get
               - list
               - watch
-  - it: cluster rbac should be created by default
+  - it: should only allow reading pods in the release namespace by default
     asserts:
-      - isKind:
-          of: ClusterRole
-        template: rbac/clusterrole.yaml
-      - isKind:
-          of: ClusterRoleBinding
-        template: rbac/clusterrolebinding.yaml
-      - hasDocuments:
-          count: 0
-        template: rbac/role.yaml
-      - hasDocuments:
-          count: 0
-        template: rbac/rolebinding.yaml
+      - template: rbac/role.yaml
+        equal:
+          path: metadata.namespace
+          value: NAMESPACE
+      - template: rbac/role.yaml
+        equal:
+          path: rules
+          value:
+            - apiGroups:
+                - ""
+              resources:
+                - pods
+              verbs:
+                - get
+      - template: rbac/rolebinding.yaml
+        equal:
+          path: metadata.namespace
+          value: NAMESPACE
+  - it: should only allow reading pods in the release namespace with namespaced rbac
+    set:
+      rbac:
+        namespaced: true
+      providers:
+        kubernetesCRD:
+          namespaces:
+            - foo
+    asserts:
+      - template: rbac/role.yaml
+        documentSelector:
+          path: metadata.namespace
+          value: NAMESPACE
+        contains:
+          path: rules
+          content:
+            apiGroups:
+              - ""
+            resources:
+              - pods
+            verbs:
+              - get
+      - template: rbac/role.yaml
+        documentSelector:
+          path: metadata.namespace
+          value: foo
+        notContains:
+          path: rules
+          content:
+            apiGroups:
+              - ""
+            resources:
+              - pods
+            verbs:
+              - get
+  - it: should only allow reading pods in the release namespace with hub in namespaced rbac
+    set:
+      rbac:
+        namespaced: true
+      hub:
+        token: xxx
+        namespaces:
+          - foo
+    asserts:
+      - template: rbac/role.yaml
+        documentSelector:
+          path: metadata.namespace
+          value: foo
+        contains:
+          path: rules
+          content:
+            apiGroups:
+              - ""
+            resources:
+              - services
+              - endpoints
+            verbs:
+              - get
+              - list
+              - watch
+  - it: should not allow reading pods cluster-wide with hub API management
+    set:
+      hub:
+        token: xxx
+        apimanagement:
+          enabled: true
+    asserts:
+      - template: rbac/clusterrole.yaml
+        contains:
+          path: rules
+          content:
+            apiGroups:
+              - ""
+            resources:
+              - namespaces
+            verbs:
+              - get
+              - list
+              - watch
   - it: Role should allow get, list, watch access to every secret if secretResourceNames is empty
     set:
       rbac:
@@ -754,7 +839,7 @@ tests:
               - list
               - watch
       - template: rbac/clusterrole.yaml
-        contains:
+        notContains:
           path: rules
           content:
             apiGroups:
@@ -891,6 +976,12 @@ tests:
             - apiGroups:
                 - ""
               resources:
+                - pods
+              verbs:
+                - get
+            - apiGroups:
+                - ""
+              resources:
                 - secrets
               verbs:
                 - create
@@ -1000,15 +1091,6 @@ tests:
               - get
               - list
               - watch
-
-  - it: should not create hub secrets role in cluster mode without hub token
-    asserts:
-      - template: rbac/role.yaml
-        hasDocuments:
-          count: 0
-      - template: rbac/rolebinding.yaml
-        hasDocuments:
-          count: 0
 
   - it: should not contain additional RBACS for hub API management
     set:
