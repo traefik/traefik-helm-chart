@@ -6,6 +6,8 @@ on:
     paths:
       - .github/fixtures/changelog-traefik.md
       - .github/fixtures/changelog-hub-manager.md
+      - .github/release-charts.yaml
+      - hack/render-changelog-config.sh
       - .github/workflows/changelog.json
       - .github/workflows/release-chart.yaml
       - .github/workflows/test-changelog.yaml
@@ -23,9 +25,10 @@ jobs:
 
       - name: Render traefik changelog configuration
         env:
-          REGEXP: '(\\(.+\\))?'
           DATE: '2025-01-28'
         run: |
+          REGEXP=$(yq -r '.traefik.changelog_regexp' .github/release-charts.yaml)
+          export REGEXP
           # Pin version-support annotations so the fixture stays stable across releases.
           sed -i \
             -e 's|traefik.io/proxy-min-version:.*|traefik.io/proxy-min-version: v3.6.0|' \
@@ -72,9 +75,11 @@ jobs:
 
       - name: Render hub-manager changelog configuration
         env:
-          REGEXP: '\\((hub-manager.*)\\)'
           DATE: '2026-07-30'
-        run: ./hack/render-changelog-config.sh hub-manager
+        run: |
+          REGEXP=$(yq -r '.["hub-manager"].changelog_regexp' .github/release-charts.yaml)
+          export REGEXP
+          ./hack/render-changelog-config.sh hub-manager
 
       - name: Build Changelog
         id: changelog

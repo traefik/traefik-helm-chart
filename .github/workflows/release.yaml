@@ -5,6 +5,15 @@ on:
     branches:
       - master
       - 'v*'
+    # Every release bumps a chart version.
+    paths:
+      - '*/Chart.yaml'
+
+# Runs go one at a time, and queue: max cancels none of them.
+concurrency:
+  group: release
+  cancel-in-progress: false
+  queue: max
 
 permissions: {}
 

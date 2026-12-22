@@ -52,11 +52,19 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ needs.prepare.outputs.tag }}
     steps:
+      # A release without its static install is not done: the upload may have failed after the release was created.
       - name: Check if release exists
         id: done
+        env:
+          STATIC_INSTALL: ${{ needs.prepare.outputs.static_install }}
         run: |
-          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            echo "done=true" >> "$GITHUB_OUTPUT"
+          if assets=$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>&1); then
+            if [ "$STATIC_INSTALL" != true ] || grep -qx traefik.yaml <<< "$assets"; then
+              echo "done=true" >> "$GITHUB_OUTPUT"
+            fi
+          elif [ "$assets" != "release not found" ]; then
+            echo "$assets" >&2
+            exit 1
           fi
 
       # An existing tag is kept: it is the source of truth for everything published under this version.
@@ -122,14 +130,16 @@ jobs:
           makeLatest: ${{ needs.prepare.outputs.make_latest }}
           prerelease: ${{ contains(needs.prepare.outputs.version, '-') }}
           artifacts: ${{ needs.prepare.outputs.static_install == 'true' && 'traefik.yaml' || '' }}
+          allowUpdates: true
         if: steps.done.outputs.done != 'true'
 
   publish-pages:
     needs: [prepare, release]
-    # Both charts push to the charts repository: parallel pushes conflict.
+    # Both charts push to the charts repository: parallel pushes conflict. queue: max cancels no pending publish.
     concurrency:
       group: publish-pages
       cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -142,9 +152,13 @@ jobs:
           GH_TOKEN: ${{ secrets.CHARTS_TOKEN }}
           CHART: ${{ inputs.chart }}
           VERSION: ${{ needs.prepare.outputs.version }}
+        # Any error but a 404 fails the job, so that a transient error does not publish the chart again.
         run: |
-          if gh api "repos/${GITHUB_REPOSITORY_OWNER}/charts/contents/${CHART}/${CHART}-${VERSION}.tgz" --silent 2>/dev/null; then
+          if err=$(gh api "repos/${GITHUB_REPOSITORY_OWNER}/charts/contents/${CHART}/${CHART}-${VERSION}.tgz" --silent 2>&1); then
             echo "done=true" >> "$GITHUB_OUTPUT"
+          elif ! grep -q 'HTTP 404' <<< "$err"; then
+            echo "$err" >&2
+            exit 1
           fi
 
       - name: Checkout
@@ -181,9 +195,11 @@ jobs:
         if: steps.done.outputs.done != 'true'
 
       - name: Prepare GPG key
+        env:
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
         run: |
           gpg --export > ~/.gnupg/pubring.gpg
-          gpg --batch --pinentry-mode loopback --yes --passphrase '${{ secrets.GPG_PASSPHRASE }}' --export-secret-key > ~/.gnupg/secring.gpg
+          gpg --batch --pinentry-mode loopback --yes --passphrase "$GPG_PASSPHRASE" --export-secret-key > ~/.gnupg/secring.gpg
         if: steps.done.outputs.done != 'true'
 
       - name: Publish Helm chart
@@ -223,9 +239,13 @@ jobs:
         env:
           CHART: ${{ inputs.chart }}
           VERSION: ${{ needs.prepare.outputs.version }}
+        # Any error but "not found" fails the job: a new push would change the chart digest.
         run: |
-          if helm show chart "oci://ghcr.io/${GITHUB_REPOSITORY_OWNER}/helm/${CHART}" --version "$VERSION" > /dev/null 2>&1; then
+          if err=$(helm show chart "oci://ghcr.io/${GITHUB_REPOSITORY_OWNER}/helm/${CHART}" --version "$VERSION" 2>&1 > /dev/null); then
             echo "done=true" >> "$GITHUB_OUTPUT"
+          elif ! grep -q ': not found$' <<< "$err"; then
+            echo "$err" >&2
+            exit 1
           fi
 
       - name: Checkout
@@ -251,9 +271,11 @@ jobs:
         if: steps.done.outputs.done != 'true'
 
       - name: Prepare GPG key
+        env:
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
         run: |
           gpg --export > ~/.gnupg/pubring.gpg
-          gpg --batch --pinentry-mode loopback --yes --passphrase '${{ secrets.GPG_PASSPHRASE }}' --export-secret-key > ~/.gnupg/secring.gpg
+          gpg --batch --pinentry-mode loopback --yes --passphrase "$GPG_PASSPHRASE" --export-secret-key > ~/.gnupg/secring.gpg
         if: steps.done.outputs.done != 'true'
 
       - name: Package and sign Helm chart
