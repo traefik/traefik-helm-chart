@@ -394,6 +394,22 @@ tests:
       - equal:
           path: spec.template.spec.terminationGracePeriodSeconds
           value: 30
+  - it: should keep terminationGracePeriodSeconds when set to 0
+    set:
+      deployment:
+        terminationGracePeriodSeconds: 0
+    asserts:
+      - equal:
+          path: spec.template.spec.terminationGracePeriodSeconds
+          value: 0
+  - it: should default terminationGracePeriodSeconds to 60 when unset
+    set:
+      deployment:
+        terminationGracePeriodSeconds: null
+    asserts:
+      - equal:
+          path: spec.template.spec.terminationGracePeriodSeconds
+          value: 60
 
   - it: should have no tolerations by default
     asserts:

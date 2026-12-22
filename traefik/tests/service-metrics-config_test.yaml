@@ -33,9 +33,6 @@ tests:
       - hasDocuments:
           count: 1
       - equal:
-          path: spec.type
-          value: ClusterIP
-      - equal:
           path: metadata.labels.custom-label
           value: label-value
       - equal:
@@ -53,6 +50,30 @@ tests:
             name: metrics
             targetPort: metrics
             protocol: TCP
+      - notExists:
+          path: spec.ipFamilyPolicy
+      - notExists:
+          path: spec.ipFamilies
+  - it: should add metrics.prometheus.service.spec entries to the metrics service
+    set:
+      metrics:
+        prometheus:
+          service:
+            enabled: true
+            spec:
+              ipFamilyPolicy: PreferDualStack
+              ipFamilies:
+                - IPv4
+                - IPv6
+    asserts:
+      - equal:
+          path: spec.ipFamilyPolicy
+          value: PreferDualStack
+      - equal:
+          path: spec.ipFamilies
+          value:
+            - IPv4
+            - IPv6
   - it: should use the correct port when not using the default entryPoint
     set:
       metrics:
@@ -98,3 +119,35 @@ tests:
     asserts:
       - hasDocuments:
           count: 1
+  - it: should set the metrics service type from metrics.prometheus.service.spec
+    set:
+      metrics:
+        prometheus:
+          service:
+            enabled: true
+            spec:
+              type: NodePort
+      ports:
+        metrics:
+          nodePort: 30091
+    asserts:
+      - equal:
+          path: spec.type
+          value: NodePort
+      - equal:
+          path: spec.ports[0].nodePort
+          value: 30091
+  - it: should not render a nodePort on a ClusterIP metrics service
+    set:
+      metrics:
+        prometheus:
+          service:
+            enabled: true
+      ports:
+        metrics:
+          nodePort: 30091
+    asserts:
+      - notExists:
+          path: spec.type
+      - notExists:
+          path: spec.ports[0].nodePort
