@@ -239,11 +239,12 @@ jobs:
         env:
           CHART: ${{ inputs.chart }}
           VERSION: ${{ needs.prepare.outputs.version }}
-        # Any error but "not found" fails the job: a new push would change the chart digest.
+        # Any other error fails the job: a new push would change the chart digest.
+        # ghcr.io answers "denied" for a package that does not exist yet; a real permission error fails the push anyway.
         run: |
           if err=$(helm show chart "oci://ghcr.io/${GITHUB_REPOSITORY_OWNER}/helm/${CHART}" --version "$VERSION" 2>&1 > /dev/null); then
             echo "done=true" >> "$GITHUB_OUTPUT"
-          elif ! grep -q ': not found$' <<< "$err"; then
+          elif ! grep -qE ': not found$|denied: requested access to the resource is denied' <<< "$err"; then
             echo "$err" >&2
             exit 1
           fi
