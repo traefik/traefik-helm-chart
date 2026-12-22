@@ -32,7 +32,7 @@
       {{- end }}
       serviceAccountName: {{ include "traefik.serviceAccountName" . }}
       automountServiceAccountToken: true
-      terminationGracePeriodSeconds: {{ default 60 .Values.deployment.terminationGracePeriodSeconds }}
+      terminationGracePeriodSeconds: {{ ternary 60 .Values.deployment.terminationGracePeriodSeconds (kindIs "invalid" .Values.deployment.terminationGracePeriodSeconds) }}
       hostNetwork: {{ .Values.hostNetwork }}
       {{- if not (kindIs "invalid" .Values.deployment.hostUsers) }}
       hostUsers: {{ .Values.deployment.hostUsers }}
