@@ -213,6 +213,8 @@ gateway:
     #   certificateRefs:
     #   # -- TLS behavior for the TLS session initiated by the client. See [TLSModeType](https://gateway-api.sigs.k8s.io/reference/api-spec/1.7/spec/#tlsmodetype).
     #   mode:
+    #   # -- TLS options as `traefik.io/tls-*` keys. See [ListenerTLSConfig](https://gateway-api.sigs.k8s.io/reference/api-spec/1.7/spec/#listenertlsconfig). Requires Traefik Proxy v3.8.3+.
+    #   options:
 
 gatewayClass:  # @schema additionalProperties: false
   # -- When providers.kubernetesGateway.enabled and gateway.enabled, deploy a default gatewayClass

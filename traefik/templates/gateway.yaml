@@ -57,7 +57,7 @@ spec:
       {{- if and (eq .protocol  "HTTPS") (not .certificateRefs) }}
         {{- fail "ERROR: certificateRefs needs to be specified using HTTPS" }}
       {{- end }}
-      {{- if or .certificateRefs .mode }}
+      {{- if or .certificateRefs .mode .options }}
       tls:
         {{- with .mode }}
         mode: {{ . }}
@@ -65,6 +65,12 @@ spec:
         {{- with .certificateRefs }}
         certificateRefs:
           {{- toYaml . | nindent 10 }}
+        {{- end }}
+        {{- with .options }}
+        options:
+          {{- range $key, $value := . }}
+          {{ $key }}: {{ $value | toString | quote }}
+          {{- end }}
         {{- end }}
       {{- end }}
     {{- end }}

@@ -201,6 +201,48 @@ tests:
       - equal:
           path: spec.listeners[1].tls.mode
           value: Terminate
+  - it: should be possible to set tls options
+    set:
+      providers:
+        kubernetesGateway:
+          enabled: true
+      gateway:
+        listeners:
+          websecure:
+            port: 8443
+            protocol: HTTPS
+            certificateRefs:
+              - name: foo
+            options:
+              traefik.io/tls-min-version: VersionTLS13
+              traefik.io/tls-sni-strict: true
+    asserts:
+      - equal:
+          path: spec.listeners[1].tls.options
+          value:
+            traefik.io/tls-min-version: VersionTLS13
+            traefik.io/tls-sni-strict: "true"
+      - equal:
+          path: spec.listeners[1].tls.certificateRefs[0].name
+          value: foo
+  - it: should render tls when only tls options are set
+    set:
+      providers:
+        kubernetesGateway:
+          enabled: true
+      gateway:
+        listeners:
+          websecure:
+            port: 8443
+            protocol: TLS
+            options:
+              traefik.io/tls-min-version: VersionTLS13
+    asserts:
+      - equal:
+          path: spec.listeners[1].tls
+          value:
+            options:
+              traefik.io/tls-min-version: VersionTLS13
   - it: should be possible to set protocol
     set:
       providers:
