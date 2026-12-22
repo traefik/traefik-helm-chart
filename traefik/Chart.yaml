@@ -2,7 +2,7 @@ apiVersion: v2
 name: traefik
 description: A Traefik based Kubernetes ingress controller
 type: application
-version: 43.3.0
+version: 43.3.1
 # renovate: image=traefik
 appVersion: v3.8.3
 kubeVersion: '>=1.30.0-0'
@@ -22,15 +22,11 @@ maintainers:
   - name: jnoordsij
 icon: https://raw.githubusercontent.com/traefik/traefik/master/docs/content/assets/img/traefik.logo.png
 annotations:
-  addons.kubernetes.vmware.com/addon-config-definition: H4sIAAAAAAACA+VYS2/bOBC+51cQRhe5WNo8usBCwB7aGOgG2G6DtJuiKPZAS2Oba4lk+XBiOP7vOyRlPWwprZ09JNlcYg3n8Q3nI6UZKtkNKM0ETwjNMsF1PLdjUBwM6HhR3FIFcSqKnxenNJczeno0ZzxLyBuneyH4hE1HMGGcGXRxVIChGTU0OSKE0wISYhTF5Xn8+jw+j09KsZY0xbXgPdJLbaCIFnMdSTvOWXqkJaTOhU5nUHhnhAgJ/M3V5c35x4aQELOU6EmM/4HUlCKpUFcZBnqjRMgM8uKDdBgbQkIy0KliXp6QkI1V1D2SiVDEzID8jpbXkAPVQBRoYVUKDQ8d8YPjCbW5Schq3ZB2IXN/jGtD87wt/GF0G3NCU1+EtpMegP0gHwLq/lIF1MCfVRl3FLaAf54BIkW4ojT1wA1VUzA1GwibEGZIJkATLgyBO6ZNh+uQzlgIrAjvDF3mZJSF1nqI2Iu7hflTJ0LukU8taEPS3CJrFbnF1KAuRTqjypBbhtUYw6YwkHXWRBvF+PSoF78/OC0G39DcwgMERkiiCEAWXtVtuqTa/3cYPbxD2XsX1TdDJPEsgFpAZPmci1seTRjkmd7Z9z4mZSBzsSyAm+S/IOxB2L7HdIUYWUrRcBVAMW5gCmpYAzlrA5EiGzGtrC/IW5shgZ5uesDpGLlZZVceqmH7DK137Ap69xenC8pyZ4/mLXS4R5FQUSB3cNHweLreuvimmIy+yJGjL2+jmB4FhZBfv/mE5rrDPrxBV83bYrhzQWwRUIkFy/CF/nR3s3Z5cT1Keq/4TqgPw30U5O/BfgwRakiXgfD/t7Tf4Wv/li5fWtod53banenzvszKpF7oNX3ANevwst1vyKezF5sO6vmctoCsrwp/CJq9pTnlKag2tE1Ppp/yd+Q31zM8s1s/lXbPb7uTk2Ld6aqAQqjlnt7Ofn3Pdt3lrGDPbScPSf+X07OQvh/KXIZG8gpUwbQf1vhANEXe6yuBXUojeESEwk/AhJxUaJTN2+AiQiV7p4SVmNbXweDvnjNFvqZ+7lBQqds6C1Bjt44tzrBs7IfYa5p0NiRWZv4xgxxTdXYGCpmj7IM10prr9pmNyl77IvTUQadGSxsjqsVpJQ5zqI+Aset6h7v8eLWKS2exk6zXEUr8yGrzHPrj45Zh51jK9d31PsIE2328hD55soV+/BomlYJOhVuopgybKVWZfkLuo1rXV35UjsuqffU+4yUtctSuFlaryI1I4hCSrNfbK7gbcFetD+pxwaCt/JDiPTHiCwbGH06LG/J6OxLgF09T5uVbKjx7nFVEtJXuDauFqnZyL1aEYdl7KvcnhghTwuO+mo+Yqi+YzrpmrYoeUrhyUjnY1laUT4G8msNySF55opDkt30cYDi3QZeohid6sHHSHUbbcYiEP6pguxaeVA4TCmP3M9jhU+LpVod0H2SDhrv1GtclHgIzIYOfFs2le/LNClOqlOwpfXcpdDDuR0hYA++B2ofzYZCHI9xH9C9pvaaluhcAAA==
+  addons.kubernetes.vmware.com/addon-config-definition: H4sIAAAAAAACA+VY3W/bNhB/z19BGB3yYmlx0gGDgD20MdAFWNci7TIMxR5o6WxzlkiWH04Mx//7jqSsD1tKa2cPSZaXWMf7+B3vR0p3VLIbUJoJnhCaZYLreGEnoDgY0PGyuKUK4lQUPy5HNJdzOjpZMJ4l5I3TvRR8ymZjmDLODLo4KcDQjBqanBDCaQEJMYri8iJ+fRFfxKNSrCVNcS14j/RKGyii5UJH0k5ylp5oCalzodM5FN4ZIUICf/Px6ubiU0NIiFlJ9CQm/0BqSpFUqKsMA71VImQOefFBOowNISEZ6FQxL09IyMYq6h7JVChi5kB+RctryIFqIAq0sCqFhoeO+MHxlNrcJGS9aUi7kLk/xrWhed4Wfje6rTmhqS9C20kPwH6QDwF1f6kCauD3qox7CjvA/5wDIkW4ojT1wA1VMzA1GwibEmZIJkATLgyBO6ZNh+uQzkQIrAjvDF3mZJSF1nqI2Iu7hflzJ0Lukc8saEPS3CJrFbnF1KAuRTqnypBbhtWYwLYwkHXWRBvF+OykF78/OC0G39DcwgMERkiiCECWXtVtuqTa/3cYPbxj2XsX1TdDJPEsgFpCZPmCi1seTRnkmd7b9z4mZSBzsSqAm+S/IOxR2L7FdIUYWUrRcB1AMW5gBmpYAzlvA5EiGzOtrC/IW5shgZ5uesDpBLlZZVceqmH7DG327Ap69wenS8pyZ4/mLXS4R5FQUSB3cNHwONrsXHwzTEZf5sjRl7dRTI+DQsiv33xKc91hH96g6+ZtMdy7IHYIqMSSZfhCf7q7Wbu8vB4nvVd8J9SH4T4K8rdgP4YINaSrQPj/W9rv8LV/S1cvLe2OczvrzvR5X2ZlUi/0mj7imnV42f435NPZi20H9XxOW0DWV4XfBM3e0pzyFFQb2rYn00/5O/Kr6xme2a2fSnvgt93ZWbHpdFVAIdTqQG/nP79n++5yVrDntpPHpP/T6Dyk74cyV6GR/AiqYNoPa3wgmiLv9UeBXUojeESEwk/AhJxVaJTN2+AiQiV7p4SVmNaXweDvnjNFvqR+7lBQqds6S1ATt44tzrBs7IfYa5p0PiRWZv4xgxxTdXYGCpmj7IM10prr9pmNyl77MvTUQadGSxsjquWoEoc51CfA2HW9w11+ul7HpbPYSTabCCV+ZLV9Dv3xacuwcyzl+u56H2GK7T5eQp892UI/fg3TSkGnwi1UU4btlKpMPyH3Ua3rKz8ux2XVvnqf8YoWOWpXC+t15EYkcQhJNpvdFdwNuKvWB/W4YNBWfkjxnhjxFwbGH06LG/J6NxLgF09T5uU7Kjx7nFVEtJXuDauFqnbyIFaEYdl7Kg8nhghTwtO+mo+Zqi+YzrpmrYoeU7hyUjnY1VaUz4C8WsBqSF55opDkl0McYDi3QVeohid6sHXSHUbbSYiEP6pg+xaeVA4TCmP3M9jhU+LpVod0H2SDhrvNBtclHgIzJYMfls2le/LVClOqlOwpfXcpdDDue0hYA++B2ofzYZDHIzxE9C9QfJOOuhcAAA==
   traefik.io/proxy-min-version: v3.7.0
   traefik.io/proxy-max-version: v3.8.3
   traefik.io/hub-min-version: v3.21.0
   traefik.io/hub-max-version: v3.21.16
   artifacthub.io/changes: |
     - kind: added
-      description: "feat(serversTransport): ✨ support TLS options for HTTP and TCP servers transports"
-    - kind: added
-      description: "feat(deps): update traefik docker tag to v3.8.2"
-    - kind: added
-      description: "feat(core): ✨ support strictHTTPServersTransport"
+      description: "feat(hub): support traefik hub v3.21.16"
