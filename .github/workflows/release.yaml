@@ -21,6 +21,8 @@ permissions: {}
 
 jobs:
   traefik:
+    # A manual run can start from any branch: release only from the push branches.
+    if: github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/heads/v')
     uses: ./.github/workflows/release-chart.yaml
     permissions:
       contents: write
@@ -29,6 +31,7 @@ jobs:
       chart: traefik
 
   hub-manager:
+    if: github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/heads/v')
     uses: ./.github/workflows/release-chart.yaml
     permissions:
       contents: write
