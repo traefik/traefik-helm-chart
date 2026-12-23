@@ -16,7 +16,7 @@ spec:
     apiVersion: {{ .Values.autoscaling.scaleTargetRef.apiVersion }}
     kind: {{ .Values.autoscaling.scaleTargetRef.kind }}
     name: {{ tpl .Values.autoscaling.scaleTargetRef.name . }}
-{{- if .Values.autoscaling.minReplicas }}
+{{- if ne .Values.autoscaling.minReplicas nil }}
   minReplicas: {{ .Values.autoscaling.minReplicas }}
 {{- end }}
   maxReplicas: {{ .Values.autoscaling.maxReplicas }}

@@ -38,3 +38,33 @@ tests:
       - equal:
           path: spec.scaleTargetRef.name
           value: RELEASE-NAME-traefik
+  - it: should not set minReplicas when it is not set
+    set:
+      autoscaling:
+        enabled: true
+        maxReplicas: 3
+    asserts:
+      - notExists:
+          path: spec.minReplicas
+  - it: should set minReplicas when set
+    set:
+      autoscaling:
+        enabled: true
+        minReplicas: 2
+        maxReplicas: 3
+    asserts:
+      - equal:
+          path: spec.minReplicas
+          value: 2
+  - it: should keep minReplicas when set to 0
+    set:
+      autoscaling:
+        enabled: true
+        minReplicas: 0
+        maxReplicas: 3
+    asserts:
+      - exists:
+          path: spec.minReplicas
+      - equal:
+          path: spec.minReplicas
+          value: 0
