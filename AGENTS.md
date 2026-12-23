@@ -104,6 +104,12 @@ chore(deps): update traefik image to v3.7.1
 5. Add an `**Upgrade Notes**` block by hand in `Changelog.md`, after the commit list and before `### Default value changes`, when a change needs user action. Keep each note short and link its PR.
 6. Run `make test-changelog`, then open the PR with the `kind/release` label.
 
+If the release workflow fails, resume it. Each job skips what is already published:
+
+- Transient error: use _Re-run failed jobs_. It is also the only way to retry `sync-hub-doc`.
+- Workflow fix merged: start a new run with `gh workflow run release.yaml --ref master`, because a re-run keeps the old workflow file.
+- Chart fix needed: if the tag does not exist yet, merge the fix and start a new run. If it exists, the workflow publishes the tag, not the fix: release a new version.
+
 ## Philosophy (Scope Boundaries)
 
 Contributions must align with the chart's philosophy. Avoid introducing:
