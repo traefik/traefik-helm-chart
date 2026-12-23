@@ -161,6 +161,29 @@ tests:
         token: xxx
     asserts:
       - notFailedTemplate: {}
+  - it: should map a Hub version@digest tag to its Proxy version
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: v3.22.0-rc.2@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      hub:
+        token: xxx
+      core.strictHTTPServersTransport: true
+    asserts:
+      - notFailedTemplate: {}
+  - it: should map a Hub version@digest tag to an older Proxy version
+    set:
+      image:
+        registry: ghcr.io
+        repository: traefik/traefik-hub
+        tag: v3.22.0-rc.1@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      hub:
+        token: xxx
+      core.strictHTTPServersTransport: true
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: core.strictHTTPServersTransport is only available for traefik >= v3.7.22 or >= v3.8.2."
   - it: should not fail with a stable Hub minor/patch version above max
     set:
       image:
