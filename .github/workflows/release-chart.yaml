@@ -68,25 +68,24 @@ jobs:
           fi
 
       # An existing tag is kept: it is the source of truth for everything published under this version.
-      # A new tag can take a few seconds to be visible to the changelog and release APIs.
-      - name: Create tag
+      # Tags are always given as refs/tags/: a branch with the same name wins over a short tag name.
+      - name: Find the commit to release
+        id: source
         run: |
-          if ! gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG}" --silent 2>/dev/null; then
-            gh api "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="refs/tags/${TAG}" -f sha="$GITHUB_SHA" --silent
+          if err=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG}" --silent 2>&1); then
+            echo "ref=refs/tags/${TAG}" >> "$GITHUB_OUTPUT"
+          elif grep -q 'HTTP 404' <<< "$err"; then
+            echo "ref=${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          else
+            echo "$err" >&2
+            exit 1
           fi
-          for _ in $(seq 1 30); do
-            gh api "repos/${GITHUB_REPOSITORY}/compare/refs/tags/${TAG}...${GITHUB_SHA}" --silent 2>/dev/null && exit 0
-            sleep 2
-          done
-          echo "Tag ${TAG} is still not visible after 60s" >&2
-          exit 1
         if: steps.done.outputs.done != 'true'
 
-      # Tags are always given as refs/tags/: a branch with the same name wins over a short tag name.
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: refs/tags/${{ env.TAG }}
+          ref: ${{ steps.source.outputs.ref }}
           fetch-depth: 0
           persist-credentials: false
         if: steps.done.outputs.done != 'true'
@@ -109,6 +108,23 @@ jobs:
           REGEXP: ${{ needs.prepare.outputs.changelog_regexp }}
           CHART: ${{ inputs.chart }}
         run: ./hack/render-changelog-config.sh "$CHART"
+        if: steps.done.outputs.done != 'true'
+
+      # Created only once the chart and the changelog configuration render: a version with a tag cannot be fixed.
+      # A new tag can take a few seconds to be visible to the changelog and release APIs.
+      - name: Create tag
+        env:
+          SOURCE: ${{ steps.source.outputs.ref }}
+        run: |
+          if [ "$SOURCE" = "$GITHUB_SHA" ]; then
+            gh api "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="refs/tags/${TAG}" -f sha="$GITHUB_SHA" --silent
+          fi
+          for _ in $(seq 1 30); do
+            gh api "repos/${GITHUB_REPOSITORY}/compare/refs/tags/${TAG}...${GITHUB_SHA}" --silent 2>/dev/null && exit 0
+            sleep 2
+          done
+          echo "Tag ${TAG} is still not visible after 60s" >&2
+          exit 1
         if: steps.done.outputs.done != 'true'
 
       - name: Build Changelog
@@ -142,6 +158,8 @@ jobs:
           artifacts: ${{ needs.prepare.outputs.static_install == 'true' && 'traefik.yaml' || '' }}
           artifactErrorsFailBuild: true
           allowUpdates: true
+          # Release notes can be edited by hand.
+          omitBodyDuringUpdate: true
         if: steps.done.outputs.done != 'true'
 
   publish-pages:
