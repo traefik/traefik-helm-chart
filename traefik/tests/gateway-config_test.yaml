@@ -295,6 +295,32 @@ tests:
     asserts:
       - failedTemplate:
           errorMessage: "ERROR: options on gateway listener websecure require a terminating HTTPS or TLS listener with certificateRefs"
+  - it: should fail when a listener mode is not a Gateway API TLS mode
+    set:
+      providers:
+        kubernetesGateway:
+          enabled: true
+      gateway:
+        listeners:
+          websecure:
+            port: 8443
+            protocol: TLS
+            mode: passthrough
+    asserts:
+      - failedTemplate:
+          errorPattern: "/gateway/listeners/websecure/mode': value must be one of 'Terminate', 'Passthrough'"
+  - it: should fail when the default web listener mode is not a Gateway API TLS mode
+    set:
+      providers:
+        kubernetesGateway:
+          enabled: true
+      gateway:
+        listeners:
+          web:
+            mode: Foo
+    asserts:
+      - failedTemplate:
+          errorPattern: "/gateway/listeners/web/mode': value must be one of 'Terminate', 'Passthrough'"
   - it: should be possible to set protocol
     set:
       providers:

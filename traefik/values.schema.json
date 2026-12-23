@@ -642,6 +642,24 @@
                                 }
                             }
                         }
+                    },
+                    "patternProperties": {
+                        ".*": {
+                            "type": "object",
+                            "properties": {
+                                "mode": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "enum": [
+                                        "Terminate",
+                                        "Passthrough",
+                                        null
+                                    ]
+                                }
+                            }
+                        }
                     }
                 },
                 "name": {
