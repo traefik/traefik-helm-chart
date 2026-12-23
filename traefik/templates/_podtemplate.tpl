@@ -136,6 +136,9 @@
            {{- if $config.hostPort }}
           hostPort: {{ default $config.hostPort $config.http3.advertisedPort }}
            {{- end }}
+           {{- if $config.hostIP }}
+          hostIP: {{ $config.hostIP | quote }}
+           {{- end }}
           protocol: UDP
           {{- end }}
         {{- end }}
