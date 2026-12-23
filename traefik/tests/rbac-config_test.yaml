@@ -121,15 +121,25 @@ tests:
           path: rules
           content:
             - apiGroups:
-                - extensions
                 - networking.k8s.io
               resources:
                 - ingresses/status
               verbs:
                 - update
         template: rbac/clusterrole.yaml
-  - it: ClusterRole should be able to read ingressclass when only kubernetesCRD is enabled
+  - it: ClusterRole should not read ingressclasses when only kubernetesCRD is enabled
     set:
+      providers:
+        kubernetesIngress:
+          enabled: false
+    asserts:
+      - notExists:
+          path: rules[*].resources[?(@ == "ingressclasses")]
+        template: rbac/clusterrole.yaml
+  - it: ClusterRole should keep reading ingressclasses for Hub when only kubernetesCRD is enabled
+    set:
+      hub:
+        token: xxx
       providers:
         kubernetesIngress:
           enabled: false
@@ -138,7 +148,6 @@ tests:
           path: rules
           content:
             apiGroups:
-              - extensions
               - networking.k8s.io
             resources:
               - ingressclasses
@@ -146,6 +155,50 @@ tests:
               - get
               - list
               - watch
+        template: rbac/clusterrole.yaml
+  - it: ClusterRole should not grant the removed extensions API group
+    set:
+      providers:
+        kubernetesIngressNGINX:
+          enabled: true
+          watchNamespaceSelector: team=a
+      hub:
+        token: xxx
+    asserts:
+      - notExists:
+          path: rules[*].apiGroups[?(@ == "extensions")]
+        template: rbac/clusterrole.yaml
+  - it: Role should not grant the removed extensions API group
+    set:
+      providers:
+        kubernetesIngressNGINX:
+          enabled: true
+      rbac:
+        namespaced: true
+    asserts:
+      - notExists:
+          path: rules[*].apiGroups[?(@ == "extensions")]
+        template: rbac/role.yaml
+  - it: ClusterRole should keep listing and watching namespaces for Hub with kubernetesIngress
+    set:
+      hub:
+        token: xxx
+    asserts:
+      - contains:
+          path: rules
+          content:
+            apiGroups:
+              - ""
+            resources:
+              - namespaces
+            verbs:
+              - list
+              - watch
+        template: rbac/clusterrole.yaml
+  - it: ClusterRole should not list or watch namespaces for kubernetesIngress
+    asserts:
+      - notExists:
+          path: rules[*].resources[?(@ == "namespaces")]
         template: rbac/clusterrole.yaml
   - it: ClusterRole should not be able to read CRDs when kubernetesCRD is disabled
     set:
@@ -1333,7 +1386,6 @@ tests:
           path: rules
           content:
             apiGroups:
-              - extensions
               - networking.k8s.io
             resources:
               - ingressclasses
@@ -1347,14 +1399,37 @@ tests:
           path: rules
           content:
             apiGroups:
-              - extensions
               - networking.k8s.io
             resources:
               - ingresses/status
             verbs:
               - update
       - template: rbac/clusterrole.yaml
+        notExists:
+          path: rules[*].resources[?(@ == "namespaces")]
+  - it: should only list namespaces when kubernetesIngressNGINX uses watchNamespaceSelector
+    set:
+      providers:
+        kubernetesIngressNGINX:
+          enabled: true
+          watchNamespaceSelector: team=a
+        kubernetesIngress:
+          enabled: false
+        kubernetesCRD:
+          enabled: false
+    asserts:
+      - template: rbac/clusterrole.yaml
         contains:
+          path: rules
+          content:
+            apiGroups:
+              - ""
+            resources:
+              - namespaces
+            verbs:
+              - list
+      - template: rbac/clusterrole.yaml
+        notContains:
           path: rules
           content:
             apiGroups:
@@ -1378,7 +1453,6 @@ tests:
           count: 1
           content:
             apiGroups:
-              - extensions
               - networking.k8s.io
             resources:
               - ingressclasses
@@ -1402,7 +1476,6 @@ tests:
           path: rules
           content:
             apiGroups:
-              - extensions
               - networking.k8s.io
             resources:
               - ingressclasses
@@ -1428,7 +1501,6 @@ tests:
           path: rules
           content:
             apiGroups:
-              - extensions
               - networking.k8s.io
             resources:
               - ingresses
@@ -1441,7 +1513,6 @@ tests:
           path: rules
           content:
             apiGroups:
-              - extensions
               - networking.k8s.io
             resources:
               - ingresses/status
@@ -1462,7 +1533,6 @@ tests:
           path: rules
           content:
             apiGroups:
-              - extensions
               - networking.k8s.io
             resources:
               - ingresses/status
@@ -1495,7 +1565,6 @@ tests:
           path: rules
           content: &ingressRules
             apiGroups:
-              - extensions
               - networking.k8s.io
             resources:
               - ingresses
@@ -1524,7 +1593,6 @@ tests:
           path: rules
           content:
             apiGroups:
-              - extensions
               - networking.k8s.io
             resources:
               - ingresses

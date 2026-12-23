@@ -38,7 +38,6 @@ rules:
       - watch
   {{- if or .Values.providers.kubernetesIngress.enabled .Values.providers.kubernetesIngressNGINX.enabled }}
   - apiGroups:
-      - extensions
       - networking.k8s.io
     resources:
       - ingressclasses
@@ -48,24 +47,28 @@ rules:
       - list
       - watch
   - apiGroups:
-      - extensions
       - networking.k8s.io
     resources:
       - ingresses/status
     verbs:
       - update
+  {{- end -}}
+  {{- $nginxListsNamespaces := and .Values.providers.kubernetesIngressNGINX.enabled .Values.providers.kubernetesIngressNGINX.watchNamespaceSelector }}
+  {{- $hubWithIngress := and .Values.hub.token (or .Values.providers.kubernetesIngress.enabled .Values.providers.kubernetesIngressNGINX.enabled) }}
+  {{- if or $nginxListsNamespaces $hubWithIngress }}
   - apiGroups:
       - ""
     resources:
       - namespaces
     verbs:
       - list
+    {{- if $hubWithIngress }}
       - watch
+    {{- end }}
   {{- end -}}
   {{- if .Values.providers.kubernetesCRD.enabled }}
-   {{- if not .Values.providers.kubernetesIngress.enabled }}
+   {{- if and .Values.hub.token (not .Values.providers.kubernetesIngress.enabled) (not .Values.providers.kubernetesIngressNGINX.enabled) }}
   - apiGroups:
-      - extensions
       - networking.k8s.io
     resources:
       - ingressclasses
