@@ -657,6 +657,15 @@
                                         "Passthrough",
                                         null
                                     ]
+                                },
+                                "options": {
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ],
+                                    "additionalProperties": {
+                                        "type": "string"
+                                    }
                                 }
                             }
                         }

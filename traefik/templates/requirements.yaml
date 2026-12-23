@@ -153,12 +153,14 @@
     {{- if and (ne .retryMaxRequestBodyBytes nil) (semverCompare "<v3.8.0-0" $version) }}
       {{- fail "ERROR: providers.kubernetesGateway.retryMaxRequestBodyBytes is only available for traefik >= v3.8.0." }}
     {{- end }}
-    {{- if and ($.Values.gateway).enabled ($.Values.gateway).allowedListeners (semverCompare "<v3.8.0-0" $version) }}
-      {{- fail "ERROR: gateway.allowedListeners is only available for traefik >= v3.8.0-0." }}
-    {{- end }}
-    {{- range $name, $listener := ($.Values.gateway).listeners }}
-      {{- if and ($.Values.gateway).enabled ($listener).options (semverCompare "<v3.8.3-0" $version) }}
-        {{- fail "ERROR: gateway listener tls options are only available for traefik >= v3.8.3." }}
+    {{- if ($.Values.gateway).enabled }}
+      {{- if and $.Values.gateway.allowedListeners (semverCompare "<v3.8.0-0" $version) }}
+        {{- fail "ERROR: gateway.allowedListeners is only available for traefik >= v3.8.0-0." }}
+      {{- end }}
+      {{- range $.Values.gateway.listeners }}
+        {{- if and .options (semverCompare "<v3.8.3-0" $version) }}
+          {{- fail "ERROR: gateway listener tls options are only available for traefik >= v3.8.3." }}
+        {{- end }}
       {{- end }}
     {{- end }}
   {{- end }}

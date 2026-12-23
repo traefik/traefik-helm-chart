@@ -215,7 +215,7 @@ tests:
               - name: foo
             options:
               traefik.io/tls-min-version: VersionTLS13
-              traefik.io/tls-sni-strict: true
+              traefik.io/tls-sni-strict: "true"
     asserts:
       - equal:
           path: spec.listeners[1].tls.options
@@ -278,7 +278,7 @@ tests:
     asserts:
       - failedTemplate:
           errorMessage: "ERROR: options on gateway listener websecure require a terminating HTTPS or TLS listener with certificateRefs"
-  - it: should fail when tls options are set on an HTTP listener
+  - it: should fail when a tls option is an unquoted boolean
     set:
       providers:
         kubernetesGateway:
@@ -287,14 +287,31 @@ tests:
         listeners:
           websecure:
             port: 8443
-            protocol: HTTP
+            protocol: HTTPS
             certificateRefs:
               - name: foo
             options:
-              traefik.io/tls-min-version: VersionTLS13
+              traefik.io/tls-sni-strict: true
     asserts:
       - failedTemplate:
-          errorMessage: "ERROR: options on gateway listener websecure require a terminating HTTPS or TLS listener with certificateRefs"
+          errorPattern: "/gateway/listeners/websecure/options/.*got boolean, want string"
+  - it: should fail when a tls option is a list
+    set:
+      providers:
+        kubernetesGateway:
+          enabled: true
+      gateway:
+        listeners:
+          websecure:
+            port: 8443
+            protocol: HTTPS
+            certificateRefs:
+              - name: foo
+            options:
+              traefik.io/tls-curve-preferences: [X25519MLKEM768, X25519]
+    asserts:
+      - failedTemplate:
+          errorPattern: "/gateway/listeners/websecure/options/.*got array, want string"
   - it: should fail when a listener mode is not a Gateway API TLS mode
     set:
       providers:
