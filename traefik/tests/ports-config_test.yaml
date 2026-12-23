@@ -194,6 +194,33 @@ tests:
             hostIP: "192.0.2.10"
             protocol: TCP
 
+  - it: should set hostIP on both the TCP and the http3 port
+    template: deployment.yaml
+    set:
+      ports:
+        websecure:
+          hostIP: "192.0.2.10"
+          hostPort: 443
+          http3:
+            enabled: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].ports
+          content:
+            name: websecure
+            containerPort: 8443
+            hostPort: 443
+            hostIP: "192.0.2.10"
+            protocol: TCP
+      - contains:
+          path: spec.template.spec.containers[0].ports
+          content:
+            name: websecure-http3
+            containerPort: 8443
+            hostPort: 443
+            hostIP: "192.0.2.10"
+            protocol: UDP
+
   - it: should set entrypoint host when hostNetwork is enabled
     template: deployment.yaml
     set:
