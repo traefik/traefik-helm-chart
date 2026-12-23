@@ -76,9 +76,10 @@ The release workflow can only be tested by running it. It publishes to the owner
     gh api -X POST repos/<you>/charts/pages -f 'source[branch]=master' -f 'source[path]=/'
     ```
 
-4. Create a signing key with a passphrase. It must be an RSA key without subkeys:
+4. Create a signing key with a passphrase, in a temporary keyring. It must be an RSA key without subkeys:
 
     ```bash
+    export GNUPGHOME=$(mktemp -d)
     gpg --quick-gen-key "Test Traefik-Helm-Chart" rsa4096 sign never
     ```
 
@@ -89,20 +90,25 @@ The release workflow can only be tested by running it. It publishes to the owner
     | `CHARTS_TOKEN` | [Fine-grained](https://github.com/settings/personal-access-tokens/new?name=helm-chart-fork-test&expires_in=7&contents=write) | Select only the `charts` repository, with _Contents: Read and write_ |
     | `GHCR_TOKEN` | [Classic](https://github.com/settings/tokens/new?description=helm-chart-fork-test&scopes=write:packages), because ghcr.io does not support fine-grained tokens | `write:packages` |
 
-6. Set the secrets on the fork. Use the key fingerprint, because a name can match several keys:
+6. Set the secrets on the fork, in the same shell, then delete the temporary keyring:
 
     ```bash
-    gpg -a --export-secret-keys <fingerprint> | gh secret set GPG_PRIVATE_KEY -R <you>/traefik-helm-chart
+    gpg -a --export-secret-keys | gh secret set GPG_PRIVATE_KEY -R <you>/traefik-helm-chart
     gh secret set GPG_PASSPHRASE -R <you>/traefik-helm-chart
     gh secret set CHARTS_TOKEN -R <you>/traefik-helm-chart
     gh secret set GHCR_TOKEN -R <you>/traefik-helm-chart
+    gpgconf --kill all && rm -rf "$GNUPGHOME" && unset GNUPGHOME
     ```
 
 #### Run
 
 1. Push the latest upstream release tag to the fork: the changelog starts from it.
 2. On a branch whose name starts with `v`, such as `v-fork-test`, set an unused prerelease `version` in `traefik/Chart.yaml`, such as `43.4.0-fork.1`.
-3. Commit and push the branch to the fork. The workflow runs only when a `Chart.yaml` changes.
+3. Commit and push the branch to the fork. A push starts the workflow only when a `Chart.yaml` changes. To test a workflow fix on the same version, push it and start a new run, because a re-run keeps the old workflow file:
+
+    ```bash
+    gh workflow run release.yaml --ref v-fork-test -R <you>/traefik-helm-chart
+    ```
 
 `hub-manager` is released too when its current version has no release on the fork. `sync-hub-doc` never runs on a fork.
 
@@ -140,9 +146,3 @@ Check the release and its `traefik.yaml`, the `.tgz` in `charts` and the package
     ```
 
 6. Delete the test versions of the `helm/traefik` and `helm/hub-manager` packages, in the _Packages_ tab of your GitHub profile.
-
-7. Delete the GPG key:
-
-    ```bash
-    gpg --delete-secret-and-public-key <fingerprint>
-    ```
