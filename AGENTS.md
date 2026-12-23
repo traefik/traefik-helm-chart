@@ -78,6 +78,10 @@ fix(ingressroute): use spec.ingressClassName with Proxy v3.7+
 chore(deps): update traefik image to v3.7.1
 ```
 
+## Upgrade notes
+
+When a PR needs user action on upgrade, even if it is not a breaking change, add the `kind/upgrade-note` label and write the note's text in the PR.
+
 ## Gateway API compatibility
 
 - `traefik.gatewayAPIVersion` (`traefik/templates/_helpers.tpl`) selects the Gateway API CRD version recommended in `NOTES.txt`. Review this mapping when a Proxy update changes the upstream CRD requirements.
@@ -101,7 +105,7 @@ chore(deps): update traefik image to v3.7.1
 2. Bump `version` in `traefik/Chart.yaml` (and `hub-manager/Chart.yaml` only if that chart is released too), then `make docs`.
 3. Commit `chore(release): 🚀 publish X.Y.Z`. helm-changelog needs this commit to title the section, so commit first.
 4. Run `make changelog`, then amend the release commit with the updated `Changelog.md` and `Chart.yaml`. It also renames the VKS add-on definition after the new version, so it needs mikefarah yq v4 and jq on the host.
-5. Add an `**Upgrade Notes**` block by hand in `Changelog.md`, after the commit list and before `### Default value changes`, when a change needs user action. Keep each note short and link its PR.
+5. Add an `**Upgrade Notes**` block by hand in `Changelog.md`, after the commit list and before `### Default value changes`, when a change needs user action. List the PRs that need one with `gh pr list --state merged --label kind/upgrade-note --search "merged:>=YYYY-MM-DD"`, using the date of the last release. Keep each note short and link its PR.
 6. Run `make test-changelog`, then open the PR with the `kind/release` label.
 
 ## Philosophy (Scope Boundaries)
