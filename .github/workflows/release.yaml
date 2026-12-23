@@ -8,6 +8,8 @@ on:
     # Every release bumps a chart version.
     paths:
       - '*/Chart.yaml'
+  # A re-run keeps the old workflow file: after a workflow fix, resume a release with a new run.
+  workflow_dispatch:
 
 # Runs go one at a time, and queue: max cancels none of them.
 concurrency:

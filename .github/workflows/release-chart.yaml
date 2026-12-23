@@ -119,6 +119,7 @@ jobs:
           fromTag: ${{ steps.previous_tag.outputs.tag && format('refs/tags/{0}', steps.previous_tag.outputs.tag) }}
           toTag: refs/tags/${{ env.TAG }}
           configuration: "/tmp/changelog.json"
+          failOnError: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
         if: steps.done.outputs.done != 'true'
@@ -145,11 +146,9 @@ jobs:
 
   publish-pages:
     needs: [prepare, release]
-    # Both charts push to the charts repository: parallel pushes conflict. queue: max cancels no pending publish.
+    # Both charts push to the charts repository: parallel pushes conflict.
     concurrency:
       group: publish-pages
-      cancel-in-progress: false
-      queue: max
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -178,13 +177,6 @@ jobs:
           persist-credentials: false
         if: steps.done.outputs.done != 'true'
 
-      - name: Configure Git
-        run: |
-          git config user.name "$GITHUB_ACTOR"
-          git config user.email "$GITHUB_ACTOR@users.noreply.github.com"
-          git config --global --add safe.directory /charts
-        if: steps.done.outputs.done != 'true'
-
       - name: Prepare chart for packaging
         env:
           CHART: ${{ inputs.chart }}
@@ -202,14 +194,6 @@ jobs:
         with:
           gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
           passphrase: ${{ secrets.GPG_PASSPHRASE }}
-        if: steps.done.outputs.done != 'true'
-
-      - name: Prepare GPG key
-        env:
-          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
-        run: |
-          gpg --export > ~/.gnupg/pubring.gpg
-          gpg --batch --pinentry-mode loopback --yes --passphrase "$GPG_PASSPHRASE" --export-secret-key > ~/.gnupg/secring.gpg
         if: steps.done.outputs.done != 'true'
 
       - name: Publish Helm chart
@@ -252,7 +236,7 @@ jobs:
         # Any other error fails the job: a new push would change the chart digest.
         # ghcr.io answers "denied" for a package that does not exist yet; a real permission error fails the push anyway.
         run: |
-          if err=$(helm show chart "oci://ghcr.io/${GITHUB_REPOSITORY_OWNER}/helm/${CHART}" --version "$VERSION" 2>&1 > /dev/null); then
+          if err=$(helm show chart "oci://ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/helm/${CHART}" --version "$VERSION" 2>&1 > /dev/null); then
             echo "done=true" >> "$GITHUB_OUTPUT"
           elif ! grep -qE ': not found$|denied: requested access to the resource is denied' <<< "$err"; then
             echo "$err" >&2
@@ -284,9 +268,7 @@ jobs:
       - name: Prepare GPG key
         env:
           GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
-        run: |
-          gpg --export > ~/.gnupg/pubring.gpg
-          gpg --batch --pinentry-mode loopback --yes --passphrase "$GPG_PASSPHRASE" --export-secret-key > ~/.gnupg/secring.gpg
+        run: gpg --batch --pinentry-mode loopback --yes --passphrase-fd 0 --export-secret-key <<< "$GPG_PASSPHRASE" > ~/.gnupg/secring.gpg
         if: steps.done.outputs.done != 'true'
 
       - name: Package and sign Helm chart
@@ -306,7 +288,7 @@ jobs:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
           for attempt in 1 2 3; do
-            helm push "${RUNNER_TEMP}/${CHART}-${VERSION}.tgz" "oci://ghcr.io/${GITHUB_REPOSITORY_OWNER}/helm" && exit 0
+            helm push "${RUNNER_TEMP}/${CHART}-${VERSION}.tgz" "oci://ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/helm" && exit 0
             echo "Push attempt ${attempt} failed" >&2
             sleep 10
           done
