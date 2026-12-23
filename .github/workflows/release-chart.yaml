@@ -52,13 +52,13 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ needs.prepare.outputs.tag }}
     steps:
-      # A release without its static install is not done: the upload may have failed after the release was created.
+      # A release without its static install is not done: a failed upload leaves no asset, or an empty one in "starter" state.
       - name: Check if release exists
         id: done
         env:
           STATIC_INSTALL: ${{ needs.prepare.outputs.static_install }}
         run: |
-          if assets=$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>&1); then
+          if assets=$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.state == "uploaded") | .name' 2>&1); then
             if [ "$STATIC_INSTALL" != true ] || grep -qx traefik.yaml <<< "$assets"; then
               echo "done=true" >> "$GITHUB_OUTPUT"
             fi
@@ -75,17 +75,18 @@ jobs:
             gh api "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="refs/tags/${TAG}" -f sha="$GITHUB_SHA" --silent
           fi
           for _ in $(seq 1 30); do
-            gh api "repos/${GITHUB_REPOSITORY}/compare/${TAG}...${GITHUB_SHA}" --silent 2>/dev/null && exit 0
+            gh api "repos/${GITHUB_REPOSITORY}/compare/refs/tags/${TAG}...${GITHUB_SHA}" --silent 2>/dev/null && exit 0
             sleep 2
           done
           echo "Tag ${TAG} is still not visible after 60s" >&2
           exit 1
         if: steps.done.outputs.done != 'true'
 
+      # Tags are always given as refs/tags/: a branch with the same name wins over a short tag name.
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ env.TAG }}
+          ref: refs/tags/${{ env.TAG }}
           fetch-depth: 0
           persist-credentials: false
         if: steps.done.outputs.done != 'true'
@@ -114,11 +115,19 @@ jobs:
         id: changelog
         uses: mikepenz/release-changelog-builder-action@fd5e5bd95bc816fdb5da704f80acfdb18895aca6 # v6.6.0
         with:
-          fromTag: ${{ steps.previous_tag.outputs.tag }}
-          toTag: ${{ env.TAG }}
+          # Empty for the first release of a chart.
+          fromTag: ${{ steps.previous_tag.outputs.tag && format('refs/tags/{0}', steps.previous_tag.outputs.tag) }}
+          toTag: refs/tags/${{ env.TAG }}
           configuration: "/tmp/changelog.json"
         env:
           GITHUB_TOKEN: ${{ github.token }}
+        if: steps.done.outputs.done != 'true'
+
+      # The changelog title and diff link use the short tag names.
+      - name: Write release notes
+        env:
+          CHANGELOG: ${{ steps.changelog.outputs.changelog }}
+        run: printf '%s\n' "${CHANGELOG//refs\/tags\//}" > "${RUNNER_TEMP}/release-notes.md"
         if: steps.done.outputs.done != 'true'
 
       - name: Create release
@@ -126,10 +135,11 @@ jobs:
         with:
           tag: ${{ env.TAG }}
           name: ${{ env.TAG }}
-          body: ${{ steps.changelog.outputs.changelog }}
+          bodyFile: ${{ runner.temp }}/release-notes.md
           makeLatest: ${{ needs.prepare.outputs.make_latest }}
           prerelease: ${{ contains(needs.prepare.outputs.version, '-') }}
           artifacts: ${{ needs.prepare.outputs.static_install == 'true' && 'traefik.yaml' || '' }}
+          artifactErrorsFailBuild: true
           allowUpdates: true
         if: steps.done.outputs.done != 'true'
 
@@ -164,7 +174,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.prepare.outputs.tag }}
+          ref: refs/tags/${{ needs.prepare.outputs.tag }}
           persist-credentials: false
         if: steps.done.outputs.done != 'true'
 
@@ -252,7 +262,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.prepare.outputs.tag }}
+          ref: refs/tags/${{ needs.prepare.outputs.tag }}
           persist-credentials: false
         if: steps.done.outputs.done != 'true'
 
