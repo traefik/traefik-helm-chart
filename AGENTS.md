@@ -106,9 +106,17 @@ chore(deps): update traefik image to v3.7.1
 
 If the release workflow fails, resume it. Each job skips what is already published:
 
-- Transient error: use _Re-run failed jobs_. It is also the only way to retry `sync-hub-doc`.
-- Workflow fix merged: start a new run with `gh workflow run release.yaml --ref master`, because a re-run keeps the old workflow file.
-- Chart fix needed: if the tag does not exist yet, merge the fix and start a new run. If it exists, the workflow publishes the tag, not the fix: release a new version.
+- Transient error: use _Re-run failed jobs_.
+- Workflow fix merged on the branch of the failed release (`master` or `v*`): start a new run there, because a re-run keeps the old workflow file. It only resumes the version that is now in `Chart.yaml`:
+
+  ```bash
+  gh workflow run release.yaml -R traefik/traefik-helm-chart --ref <branch>
+  ```
+
+- Chart, `hack/` or `changelog.json` fix needed: if the tag does not exist yet, merge the fix and start a new run. If it exists, the workflow publishes the tag, not the fix: release a new version.
+- Only `sync-hub-doc` is missing: use _Re-run failed jobs_. A new run or _Re-run all jobs_ skips it, because nothing is left to publish.
+
+A version removed by hand from the release page, GitHub Pages or ghcr.io is published again by the next run: bump `version` first.
 
 ## Philosophy (Scope Boundaries)
 

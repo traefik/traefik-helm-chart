@@ -90,10 +90,10 @@ The release workflow can only be tested by running it. It publishes to the owner
     | `CHARTS_TOKEN` | [Fine-grained](https://github.com/settings/personal-access-tokens/new?name=helm-chart-fork-test&expires_in=7&contents=write) | Select only the `charts` repository, with _Contents: Read and write_ |
     | `GHCR_TOKEN` | [Classic](https://github.com/settings/tokens/new?description=helm-chart-fork-test&scopes=write:packages), because ghcr.io does not support fine-grained tokens | `write:packages` |
 
-6. Set the secrets on the fork, in the same shell, then delete the temporary keyring:
+6. Set the secrets on the fork, in the same shell and one command at a time, then delete the temporary keyring:
 
     ```bash
-    gpg -a --export-secret-keys | gh secret set GPG_PRIVATE_KEY -R <you>/traefik-helm-chart
+    gpg -a --export-secret-keys "Test Traefik-Helm-Chart" | gh secret set GPG_PRIVATE_KEY -R <you>/traefik-helm-chart
     gh secret set GPG_PASSPHRASE -R <you>/traefik-helm-chart
     gh secret set CHARTS_TOKEN -R <you>/traefik-helm-chart
     gh secret set GHCR_TOKEN -R <you>/traefik-helm-chart
