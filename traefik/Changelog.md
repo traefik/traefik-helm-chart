@@ -18,6 +18,13 @@
 * chore(release): publish 43.4.0
 * chore(deps): update jnorwood/helm-docs docker tag to v1.16.1
 
+**Upgrade Notes**
+
+1. This release includes a CRD update. See chart [UPGRADING](https://github.com/traefik/traefik-helm-chart?tab=readme-ov-file#upgrading) instructions. ([#2171](https://github.com/traefik/traefik-helm-chart/pull/2171))
+2. **HTTP/3**: `hostIP` now applies to the UDP port. Releases installed with client-side apply need one `helm upgrade --server-side=true`. ([#2187](https://github.com/traefik/traefik-helm-chart/pull/2187))
+3. **HPA**: `minReplicas: 0` is no longer ignored. It requires the `HPAScaleToZero` feature gate and an Object or External metric. ([#2186](https://github.com/traefik/traefik-helm-chart/pull/2186))
+4. **Numeric options**: `0` in a values file is no longer ignored, e.g. `proxyBodySize: 0` removes the body size limit. Check `providers.kubernetesIngressNGINX`, `certificatesResolvers`, `hub.providers` and `hub.transparencyLogs`. ([#2191](https://github.com/traefik/traefik-helm-chart/pull/2191))
+
 ### Default value changes
 
 ```diff
