@@ -14,11 +14,12 @@ permissions: {}
 jobs:
   prepare:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     outputs:
       version: ${{ steps.settings.outputs.version }}
-      tag: ${{ steps.settings.outputs.tag }}
+      tag: ${{ steps.settings.outputs.tag_prefix }}${{ steps.settings.outputs.version }}
       tag_prefix: ${{ steps.settings.outputs.tag_prefix }}
       changelog_regexp: ${{ steps.settings.outputs.changelog_regexp }}
       package_files: ${{ steps.settings.outputs.package_files }}
@@ -37,15 +38,24 @@ jobs:
           CHART: ${{ inputs.chart }}
         run: |
           VERSION=$(yq -r '.version' "${CHART}/Chart.yaml")
-          {
-            echo "version=${VERSION}"
-            echo "tag=$(yq -r '.[strenv(CHART)].tag_prefix' .github/release-charts.yaml)${VERSION}"
-            yq -r '.[strenv(CHART)] | to_entries | .[] | .key + "=" + (.value | tostring)' .github/release-charts.yaml
-          } >> "$GITHUB_OUTPUT"
+          if [ -z "$VERSION" ] || [ "$VERSION" = null ]; then
+            echo "version is not set in ${CHART}/Chart.yaml" >&2
+            exit 1
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          for KEY in tag_prefix changelog_regexp package_files static_install make_latest sync_hub_doc; do
+            VALUE=$(KEY="$KEY" yq -r '.[strenv(CHART)][strenv(KEY)]' .github/release-charts.yaml)
+            if [ -z "$VALUE" ] || [ "$VALUE" = null ]; then
+              echo "${KEY} is not set for ${CHART} in .github/release-charts.yaml" >&2
+              exit 1
+            fi
+            echo "${KEY}=${VALUE}" >> "$GITHUB_OUTPUT"
+          done
 
   release:
     needs: prepare
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
     env:
@@ -57,9 +67,10 @@ jobs:
         id: done
         env:
           STATIC_INSTALL: ${{ needs.prepare.outputs.static_install }}
+          CHART: ${{ inputs.chart }}
         run: |
           if assets=$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.state == "uploaded") | .name' 2>&1); then
-            if [ "$STATIC_INSTALL" != true ] || grep -qx traefik.yaml <<< "$assets"; then
+            if [ "$STATIC_INSTALL" != true ] || grep -qxF "${CHART}.yaml" <<< "$assets"; then
               echo "done=true" >> "$GITHUB_OUTPUT"
             fi
           elif [ "$assets" != "release not found" ]; then
@@ -95,13 +106,23 @@ jobs:
         env:
           TAG_PREFIX: ${{ needs.prepare.outputs.tag_prefix }}
         run: |
-          echo "tag=$(git describe --tags --abbrev=0 --match "${TAG_PREFIX}[0-9]*" --exclude "$TAG" HEAD)" >> "$GITHUB_OUTPUT"
+          ERR="${RUNNER_TEMP}/describe.err"
+          # No tag for this prefix, or none in the history of HEAD, means no previous release. Any other error fails the job.
+          if ! PREVIOUS=$(git describe --tags --abbrev=0 --match "${TAG_PREFIX}[0-9]*" --exclude "$TAG" HEAD 2> "$ERR") && ! grep -qE 'No names found|No tags can describe' "$ERR"; then
+            cat "$ERR" >&2
+            exit 1
+          fi
+          echo "tag=${PREVIOUS}" >> "$GITHUB_OUTPUT"
         if: steps.done.outputs.done != 'true'
 
-      - name: Generate default static install
+      # Every chart must render before its tag is created, even without a static install.
+      - name: Lint and render the chart
+        env:
+          CHART: ${{ inputs.chart }}
         run: |
-          helm template traefik ./traefik -n traefik > traefik.yaml
-        if: steps.done.outputs.done != 'true' && needs.prepare.outputs.static_install == 'true'
+          helm lint "./${CHART}"
+          helm template "$CHART" "./${CHART}" -n "$CHART" > "${CHART}.yaml"
+        if: steps.done.outputs.done != 'true'
 
       - name: Render changelog configuration
         env:
@@ -120,10 +141,10 @@ jobs:
             gh api "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="refs/tags/${TAG}" -f sha="$GITHUB_SHA" --silent
           fi
           for _ in $(seq 1 30); do
-            gh api "repos/${GITHUB_REPOSITORY}/compare/refs/tags/${TAG}...${GITHUB_SHA}" --silent 2>/dev/null && exit 0
+            err=$(gh api "repos/${GITHUB_REPOSITORY}/compare/refs/tags/${TAG}...${GITHUB_SHA}" --silent 2>&1) && exit 0
             sleep 2
           done
-          echo "Tag ${TAG} is still not visible after 60s" >&2
+          echo "Tag ${TAG} is still not visible after 60s: ${err}" >&2
           exit 1
         if: steps.done.outputs.done != 'true'
 
@@ -131,7 +152,7 @@ jobs:
         id: changelog
         uses: mikepenz/release-changelog-builder-action@fd5e5bd95bc816fdb5da704f80acfdb18895aca6 # v6.6.0
         with:
-          # Empty for the first release of a chart.
+          # Without a previous tag, the action starts from the latest v* tag: complete the notes of a new chart by hand.
           fromTag: ${{ steps.previous_tag.outputs.tag && format('refs/tags/{0}', steps.previous_tag.outputs.tag) }}
           toTag: refs/tags/${{ env.TAG }}
           configuration: "/tmp/changelog.json"
@@ -155,7 +176,7 @@ jobs:
           bodyFile: ${{ runner.temp }}/release-notes.md
           makeLatest: ${{ needs.prepare.outputs.make_latest }}
           prerelease: ${{ contains(needs.prepare.outputs.version, '-') }}
-          artifacts: ${{ needs.prepare.outputs.static_install == 'true' && 'traefik.yaml' || '' }}
+          artifacts: ${{ needs.prepare.outputs.static_install == 'true' && format('{0}.yaml', inputs.chart) || '' }}
           artifactErrorsFailBuild: true
           allowUpdates: true
           # Release notes can be edited by hand.
@@ -164,10 +185,12 @@ jobs:
 
   publish-pages:
     needs: [prepare, release]
-    # Both charts push to the charts repository: parallel pushes conflict.
+    # All charts push to the charts repository: parallel pushes conflict. Without queue: max, a third chart cancels a pending one.
     concurrency:
       group: publish-pages
+      queue: max
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     outputs:
@@ -181,7 +204,7 @@ jobs:
           VERSION: ${{ needs.prepare.outputs.version }}
         # Any error but a 404 fails the job, so that a transient error does not publish the chart again.
         run: |
-          if err=$(gh api "repos/${GITHUB_REPOSITORY_OWNER}/charts/contents/${CHART}/${CHART}-${VERSION}.tgz" --silent 2>&1); then
+          if err=$(gh api "repos/${GITHUB_REPOSITORY_OWNER}/charts/contents/${CHART}/${CHART}-${VERSION}.tgz?ref=master" --silent 2>&1); then
             echo "done=true" >> "$GITHUB_OUTPUT"
           elif ! grep -q 'HTTP 404' <<< "$err"; then
             echo "$err" >&2
@@ -235,6 +258,7 @@ jobs:
   publish-oci:
     needs: [prepare, release]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     outputs:
@@ -320,6 +344,7 @@ jobs:
       needs.prepare.outputs.sync_hub_doc == 'true' && github.repository_owner == 'traefik'
       && (needs.publish-pages.outputs.published == 'true' || needs.publish-oci.outputs.published == 'true')
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions: {}
     steps:
       - name: Trigger hub-doc synchronization workflow
