@@ -66,6 +66,23 @@ tests:
       - equal:
           path: spec.selector.matchLabels["app.kubernetes.io/name"]
           value: traefik
+  - it: should scrape /metrics on the port of metrics.prometheus.entryPoint
+    capabilities:
+      apiVersions:
+        - monitoring.coreos.com/v1
+    set:
+      metrics:
+        prometheus:
+          entryPoint: traefik
+          serviceMonitor:
+            enabled: true
+    asserts:
+      - equal:
+          path: spec.endpoints[0].targetPort
+          value: traefik
+      - equal:
+          path: spec.endpoints[0].path
+          value: /metrics
   - it: should not set jobLabel by default
     capabilities:
       apiVersions:
