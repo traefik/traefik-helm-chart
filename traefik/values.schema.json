@@ -642,6 +642,37 @@
                                 }
                             }
                         }
+                    },
+                    "patternProperties": {
+                        ".*": {
+                            "type": [
+                                "object",
+                                "null"
+                            ],
+                            "properties": {
+                                "mode": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "enum": [
+                                        "Terminate",
+                                        "Passthrough",
+                                        "",
+                                        null
+                                    ]
+                                },
+                                "options": {
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ],
+                                    "additionalProperties": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
                     }
                 },
                 "name": {

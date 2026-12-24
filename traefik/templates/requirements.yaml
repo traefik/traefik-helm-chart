@@ -23,7 +23,7 @@
   {{- fail "ERROR: Knative is experimental. Enable it by setting experimental.knative to true" -}}
 {{- end }}
 
-{{- if and (.Values.providers.kubernetesGateway.enabled) (.Values.gateway.defaultScope) (not .Values.providers.kubernetesGateway.experimentalChannel) }}
+{{- if and (.Values.providers.kubernetesGateway.enabled) (.Values.gateway).enabled (.Values.gateway.defaultScope) (not .Values.providers.kubernetesGateway.experimentalChannel) }}
   {{- fail "ERROR: The Gateway 'defaultScope' field is experimental. Enable it by setting providers.kubernetesGateway.experimentalChannel=true" }}
 {{- end }}
 
@@ -153,8 +153,15 @@
     {{- if and (ne .retryMaxRequestBodyBytes nil) (semverCompare "<v3.8.0-0" $version) }}
       {{- fail "ERROR: providers.kubernetesGateway.retryMaxRequestBodyBytes is only available for traefik >= v3.8.0." }}
     {{- end }}
-    {{- if and ($.Values.gateway).allowedListeners (semverCompare "<v3.8.0-0" $version) }}
-      {{- fail "ERROR: gateway.allowedListeners is only available for traefik >= v3.8.0-0." }}
+    {{- if ($.Values.gateway).enabled }}
+      {{- if and $.Values.gateway.allowedListeners (semverCompare "<v3.8.0-0" $version) }}
+        {{- fail "ERROR: gateway.allowedListeners is only available for traefik >= v3.8.0-0." }}
+      {{- end }}
+      {{- range $.Values.gateway.listeners }}
+        {{- if and .options (semverCompare "<v3.8.3-0" $version) }}
+          {{- fail "ERROR: gateway listener tls options are only available for traefik >= v3.8.3." }}
+        {{- end }}
+      {{- end }}
     {{- end }}
   {{- end }}
 {{- end }}
