@@ -476,7 +476,7 @@ providers:
     proxyRequestBuffering:  # @schema type:[boolean, null]
     # -- (int) Default buffer size for reading client request body in bytes (default: 16384)
     clientBodyBufferSize:  # @schema type:[integer, null]
-    # -- (int) Default maximum size of a client request body in bytes (default: 1048576)
+    # -- (int) Default maximum size of a client request body in bytes. 0 disables the limit (default: 1048576)
     proxyBodySize:  # @schema type:[integer, null]
     # -- (bool) Defines whether to enable response buffering (default: false)
     proxyBuffering:  # @schema type:[boolean, null]
@@ -492,7 +492,7 @@ providers:
     proxySendTimeout:  # @schema type:[integer, null]
     # -- Defines in which cases a request should be retried (default: "error timeout")
     proxyNextUpstream: ""
-    # -- (int) Limits the number of possible tries if the backend server does not reply (default: 3)
+    # -- (int) Limits the number of possible tries if the backend server does not reply. 0 tries every available server (default: 3)
     proxyNextUpstreamTries:  # @schema type:[integer, null]
     # -- (int) Limits the total elapsed time to retry the request. Unitless, in seconds (default: 0)
     proxyNextUpstreamTimeout:  # @schema type:[integer, null]
@@ -509,12 +509,12 @@ providers:
     # -- When set, the strategy is applied to every generated IPAllowList middleware.
     # @default -- See below
     ipAllowListStrategy:
-      # -- Number of trusted proxy hops to skip when extracting the client IP from the X-Forwarded-For header. 0 disables depth-based extraction. (default: 0)
-      depth: 0
+      # -- (int) Number of trusted proxy hops to skip when extracting the client IP from the X-Forwarded-For header. 0 disables depth-based extraction. (default: 0)
+      depth:  # @schema type:[integer, null]
       # -- List of IPs to exclude when scanning the X-Forwarded-For header to find the client IP.
       excludedIPS: []
-      # -- IPv6 subnet size used to group IPv6 addresses when checking the allow list. 0 disables subnet grouping.
-      ipv6Subnet: 0
+      # -- (int) IPv6 subnet size used to group IPv6 addresses when checking the allow list. 0 disables subnet grouping.
+      ipv6Subnet:  # @schema type:[integer, null]
     # -- (bool) Enables parsing and adding -snippet annotations/directives (default: false)
     allowSnippetAnnotations:  # @schema type:[boolean, null]
     # -- (bool) Defines whether to reject the entire ingress when any path contains regex characters and pathType is Prefix or Exact (default: true)

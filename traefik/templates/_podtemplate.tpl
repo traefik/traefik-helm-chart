@@ -691,6 +691,12 @@
             {{- if .disableNonTLSRouters }}
               {{- $nginxArgs = omit $nginxArgs "httpEntryPoint" }}
             {{- end }}
+            {{- /* Traefik rejects 0, the default up to v43.3.1 */}}
+            {{- with .ipAllowListStrategy }}
+              {{- if not .ipv6Subnet }}
+                {{- $_ := set $nginxArgs "ipAllowListStrategy" (omit . "ipv6Subnet") }}
+              {{- end }}
+            {{- end }}
             {{- include "traefik.yaml2CommandLineArgs" (dict "path" "providers.kubernetesingressnginx" "content" $nginxArgs) | nindent 10 }}
            {{- end }}
           {{- end }}
