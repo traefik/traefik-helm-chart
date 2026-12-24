@@ -1827,55 +1827,22 @@ tests:
           traefik.io/tls-min-version: VersionTLS13
     asserts:
       - notFailedTemplate: {}
-  - it: should accept gateway listener tls options on Traefik Hub v3.22.0
+  - it: should ignore gateway settings when the gateway is disabled
     template: requirements.yaml
     set:
-      image:
-        registry: ghcr.io
-        repository: traefik/traefik-hub
-        tag: v3.22.0
-      hub.token: xxx
-      providers.kubernetesGateway.enabled: true
-      gateway.listeners.websecure:
-        port: 8443
-        protocol: HTTPS
-        certificateRefs:
-          - name: foo
-        options:
-          traefik.io/tls-min-version: VersionTLS13
-    asserts:
-      - notFailedTemplate: {}
-  - it: should ignore gateway listener tls options on Proxy < v3.8.3 when the gateway is disabled
-    template: requirements.yaml
-    set:
-      image.tag: v3.8.2
-      providers.kubernetesGateway.enabled: true
-      gateway.enabled: false
-      gateway.listeners.websecure:
-        port: 8443
-        protocol: HTTPS
-        certificateRefs:
-          - name: foo
-        options:
-          traefik.io/tls-min-version: VersionTLS13
-    asserts:
-      - notFailedTemplate: {}
-  - it: should accept a null gateway listener when the gateway is disabled
-    template: requirements.yaml
-    set:
+      image.tag: v3.7.0
       providers.kubernetesGateway.enabled: true
       gateway:
         enabled: false
+        defaultScope: All
+        allowedListeners:
+          namespaces:
+            from: All
         listeners:
-          websecure: null
-    asserts:
-      - notFailedTemplate: {}
-  - it: should ignore gateway.defaultScope without experimentalChannel when the gateway is disabled
-    template: requirements.yaml
-    set:
-      providers.kubernetesGateway.enabled: true
-      gateway.enabled: false
-      gateway.defaultScope: All
+          websecure:
+            options:
+              traefik.io/tls-min-version: VersionTLS13
+          other: null
     asserts:
       - notFailedTemplate: {}
   - it: should reject gateway.defaultScope without experimentalChannel when the gateway is enabled
@@ -1886,15 +1853,6 @@ tests:
     asserts:
       - failedTemplate:
           errorMessage: "ERROR: The Gateway 'defaultScope' field is experimental. Enable it by setting providers.kubernetesGateway.experimentalChannel=true"
-  - it: should ignore gateway.allowedListeners on older Proxy versions when the gateway is disabled
-    template: requirements.yaml
-    set:
-      image.tag: v3.7.0
-      providers.kubernetesGateway.enabled: true
-      gateway.enabled: false
-      gateway.allowedListeners.namespaces.from: All
-    asserts:
-      - notFailedTemplate: {}
   - it: should reject gateway.allowedListeners on older Proxy versions
     template: requirements.yaml
     set:

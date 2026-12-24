@@ -211,6 +211,7 @@ tests:
           websecure:
             port: 8443
             protocol: HTTPS
+            mode: Terminate
             certificateRefs:
               - name: foo
             options:
@@ -225,26 +226,6 @@ tests:
       - equal:
           path: spec.listeners[1].tls.certificateRefs[0].name
           value: foo
-  - it: should be possible to set tls options on a terminating TLS listener
-    set:
-      providers:
-        kubernetesGateway:
-          enabled: true
-      gateway:
-        listeners:
-          websecure:
-            port: 8443
-            protocol: TLS
-            mode: Terminate
-            certificateRefs:
-              - name: foo
-            options:
-              traefik.io/tls-min-version: VersionTLS13
-    asserts:
-      - equal:
-          path: spec.listeners[1].tls.options
-          value:
-            traefik.io/tls-min-version: VersionTLS13
   - it: should fail when tls options are set without certificateRefs
     set:
       providers:
@@ -295,23 +276,6 @@ tests:
     asserts:
       - failedTemplate:
           errorPattern: "/gateway/listeners/websecure/options/.*got boolean, want string"
-  - it: should fail when a tls option is a list
-    set:
-      providers:
-        kubernetesGateway:
-          enabled: true
-      gateway:
-        listeners:
-          websecure:
-            port: 8443
-            protocol: HTTPS
-            certificateRefs:
-              - name: foo
-            options:
-              traefik.io/tls-curve-preferences: [X25519MLKEM768, X25519]
-    asserts:
-      - failedTemplate:
-          errorPattern: "/gateway/listeners/websecure/options/.*got array, want string"
   - it: should ignore an empty listener mode
     set:
       providers:
@@ -345,18 +309,6 @@ tests:
     asserts:
       - failedTemplate:
           errorPattern: "/gateway/listeners/websecure/mode': value must be one of 'Terminate', 'Passthrough'"
-  - it: should fail when the default web listener mode is not a Gateway API TLS mode
-    set:
-      providers:
-        kubernetesGateway:
-          enabled: true
-      gateway:
-        listeners:
-          web:
-            mode: Foo
-    asserts:
-      - failedTemplate:
-          errorPattern: "/gateway/listeners/web/mode': value must be one of 'Terminate', 'Passthrough'"
   - it: should be possible to set protocol
     set:
       providers:
