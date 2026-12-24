@@ -1,5 +1,120 @@
 # Change Log
 
+## 43.4.0  ![AppVersion: v3.8.3](https://img.shields.io/static/v1?label=AppVersion&message=v3.8.3&color=success&logo=) ![Kubernetes: >=1.30.0-0](https://img.shields.io/static/v1?label=Kubernetes&message=%3E%3D1.30.0-0&color=informational&logo=kubernetes) ![Helm: v3](https://img.shields.io/static/v1?label=Helm&message=v3&color=informational&logo=helm)
+
+**Release date:** 2026-12-24
+
+* fix(servicemonitor): scrape /metrics on the configured entry point
+* fix(providers): keep kubernetesIngressNGINX integer options when set to 0
+* fix(ports): set hostIP on the http3 port
+* fix(podtemplate): keep terminationGracePeriodSeconds when set to 0
+* fix(hub): 🐛 support version@digest image tags with Traefik Hub
+* fix(hpa): keep minReplicas when set to 0
+* feat(metrics): add spec to the dedicated metrics service
+* feat(hub): ✨ support AI Gateway custom pricing file
+* feat(gateway): ✨ support TLS options on listeners
+* feat(deps): update traefik docker tag to v3.8.3
+* feat(CRDs): update Traefik Hub to v1.39.0
+* chore(release): publish 43.4.0
+* chore(deps): update jnorwood/helm-docs docker tag to v1.16.1
+
+**Upgrade Notes**
+
+1. This release includes a CRD update. See chart [UPGRADING](https://github.com/traefik/traefik-helm-chart?tab=readme-ov-file#upgrading) instructions. ([#2171](https://github.com/traefik/traefik-helm-chart/pull/2171))
+2. **HTTP/3**: `hostIP` now applies to the UDP port. Releases installed with client-side apply need one `helm upgrade --server-side=true`. ([#2187](https://github.com/traefik/traefik-helm-chart/pull/2187))
+3. **HPA**: `minReplicas: 0` is no longer ignored. It requires the `HPAScaleToZero` feature gate and an Object or External metric. ([#2186](https://github.com/traefik/traefik-helm-chart/pull/2186))
+4. **Numeric options**: `0` in a values file is no longer ignored, e.g. `proxyBodySize: 0` removes the body size limit. Check `providers.kubernetesIngressNGINX`, `certificatesResolvers`, `hub.providers` and `hub.transparencyLogs`. ([#2191](https://github.com/traefik/traefik-helm-chart/pull/2191))
+
+### Default value changes
+
+```diff
+diff --git a/traefik/values.yaml b/traefik/values.yaml
+index ca96df6..9d6d6d5 100644
+--- a/traefik/values.yaml
++++ b/traefik/values.yaml
+@@ -186,7 +186,7 @@ gateway:
+   # -- Namespaces allowed to attach [ListenerSets](https://gateway-api.sigs.k8s.io/guides/user-guides/listener-set/) to this Gateway (Traefik >= v3.8).
+   # The Gateway API default (`from: None`) rejects every ListenerSet. See [AllowedListeners](https://gateway-api.sigs.k8s.io/reference/api-spec/1.7/spec/#allowedlisteners).
+   allowedListeners:  # @schema type:[object, null]
+-  listeners:
++  listeners:  # @schema patternProperties: {".*": {"type": ["object", "null"], "properties": {"mode": {"type": ["string", "null"], "enum": ["Terminate", "Passthrough", "", null]}, "options": {"type": ["object", "null"], "additionalProperties": {"type": "string"}}}}}
+     web:
+       # -- Port is the network port. Multiple listeners may use the same port, subject to the Listener compatibility rules.
+       # The port must match a port declared in ports section.
+@@ -213,6 +213,9 @@ gateway:
+     #   certificateRefs:
+     #   # -- TLS behavior for the TLS session initiated by the client. See [TLSModeType](https://gateway-api.sigs.k8s.io/reference/api-spec/1.7/spec/#tlsmodetype).
+     #   mode:
++    #   # -- [TLS options](https://doc.traefik.io/traefik/reference/routing-configuration/kubernetes/gateway-api/#listener-tls-options) of a terminating listener (Traefik >= v3.8.3).
++    #   # Requires `certificateRefs`. Values must be strings: quote them, or use `--set-string` on the command line.
++    #   options:
+ 
+ gatewayClass:  # @schema additionalProperties: false
+   # -- When providers.kubernetesGateway.enabled and gateway.enabled, deploy a default gatewayClass
+@@ -473,7 +476,7 @@ providers:
+     proxyRequestBuffering:  # @schema type:[boolean, null]
+     # -- (int) Default buffer size for reading client request body in bytes (default: 16384)
+     clientBodyBufferSize:  # @schema type:[integer, null]
+-    # -- (int) Default maximum size of a client request body in bytes (default: 1048576)
++    # -- (int) Default maximum size of a client request body in bytes. 0 disables the limit (default: 1048576)
+     proxyBodySize:  # @schema type:[integer, null]
+     # -- (bool) Defines whether to enable response buffering (default: false)
+     proxyBuffering:  # @schema type:[boolean, null]
+@@ -489,7 +492,7 @@ providers:
+     proxySendTimeout:  # @schema type:[integer, null]
+     # -- Defines in which cases a request should be retried (default: "error timeout")
+     proxyNextUpstream: ""
+-    # -- (int) Limits the number of possible tries if the backend server does not reply (default: 3)
++    # -- (int) Limits the number of possible tries if the backend server does not reply. 0 tries every available server (default: 3)
+     proxyNextUpstreamTries:  # @schema type:[integer, null]
+     # -- (int) Limits the total elapsed time to retry the request. Unitless, in seconds (default: 0)
+     proxyNextUpstreamTimeout:  # @schema type:[integer, null]
+@@ -506,12 +509,12 @@ providers:
+     # -- When set, the strategy is applied to every generated IPAllowList middleware.
+     # @default -- See below
+     ipAllowListStrategy:
+-      # -- Number of trusted proxy hops to skip when extracting the client IP from the X-Forwarded-For header. 0 disables depth-based extraction. (default: 0)
+-      depth: 0
++      # -- (int) Number of trusted proxy hops to skip when extracting the client IP from the X-Forwarded-For header. 0 disables depth-based extraction. (default: 0)
++      depth:  # @schema type:[integer, null]
+       # -- List of IPs to exclude when scanning the X-Forwarded-For header to find the client IP.
+       excludedIPS: []
+-      # -- IPv6 subnet size used to group IPv6 addresses when checking the allow list. 0 disables subnet grouping.
+-      ipv6Subnet: 0
++      # -- (int) IPv6 subnet size used to group IPv6 addresses when checking the allow list. 0 disables subnet grouping.
++      ipv6Subnet:  # @schema type:[integer, null]
+     # -- (bool) Enables parsing and adding -snippet annotations/directives (default: false)
+     allowSnippetAnnotations:  # @schema type:[boolean, null]
+     # -- (bool) Defines whether to reject the entire ingress when any path contains regex characters and pathType is Prefix or Exact (default: true)
+@@ -714,11 +717,14 @@ metrics:
+     manualRouting: false
+     # -- Add HTTP header labels to metrics. See EXAMPLES.md or upstream doc for usage.
+     headerLabels: {}  # @schema type:[object, null]
+-    service:
++    service:  # @schema additionalProperties: false
+       # -- Create a dedicated metrics service to use with ServiceMonitor
+       enabled: false
+       labels: {}
+       annotations: {}
++      # -- Additional entries here will be added to the dedicated metrics Service [spec](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#servicespec-v1-core), e.g. ipFamilyPolicy or ipFamilies.
++      # Cannot contain selector or ports entries.
++      spec: {}
+     # -- (bool) When set to true, it won't check if Prometheus Operator CRDs are deployed
+     disableAPICheck:  # @schema type:[boolean, null]
+     serviceMonitor:
+@@ -1439,6 +1445,9 @@ hub:  # @schema additionalProperties: false
+     enabled: false
+     # -- (int) Hard limit for the size of request bodies inspected by the gateway. Accepts a plain integer representing **bytes**. The default value is `1048576` (1 MiB).
+     maxRequestBodySize:  # @schema type:[integer, null]; minimum:0
++    pricing:
++      # -- Path to a YAML file of custom AI model prices, mounted with `deployment.additionalVolumes` and `additionalVolumeMounts`. Requires Traefik Hub v3.22.0-ea.3 or later.
++      filePath: ""
+   providers:
+     consulCatalogEnterprise:
+       # -- Enable Consul Catalog Enterprise backend with default settings.
+```
+
+
 ## 43.3.1  ![AppVersion: v3.8.2](https://img.shields.io/static/v1?label=AppVersion&message=v3.8.2&color=success&logo=) ![Kubernetes: >=1.30.0-0](https://img.shields.io/static/v1?label=Kubernetes&message=%3E%3D1.30.0-0&color=informational&logo=kubernetes) ![Helm: v3](https://img.shields.io/static/v1?label=Helm&message=v3&color=informational&logo=helm)
 
 **Release date:** 2026-12-17
