@@ -42,18 +42,18 @@ jobs:
         id: changelog
         uses: mikepenz/release-changelog-builder-action@fd5e5bd95bc816fdb5da704f80acfdb18895aca6 # v6.6.0
         with:
-          fromTag: v34.1.0
-          toTag: v34.2.0
+          fromTag: refs/tags/v34.1.0
+          toTag: refs/tags/v34.2.0
           configuration: "/tmp/changelog.json"
           fetchViaCommits: true
+          failOnError: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Write changelog
-        run: |
-          cat <<EOF > /tmp/changelog.md
-          ${{ steps.changelog.outputs.changelog }}
-          EOF
+        env:
+          CHANGELOG: ${{ steps.changelog.outputs.changelog }}
+        run: printf '%s\n' "${CHANGELOG//refs\/tags\//}" > /tmp/changelog.md
 
       - name: Check that the files are the exact same
         uses: LouisBrunner/diff-action@ab382b451dbb2333cbb4db158d211d07fb5c82c6 # v3.0.0
@@ -85,18 +85,18 @@ jobs:
         id: changelog
         uses: mikepenz/release-changelog-builder-action@fd5e5bd95bc816fdb5da704f80acfdb18895aca6 # v6.6.0
         with:
-          fromTag: hub-manager_v1.0.0-rc.1
-          toTag: hub-manager_v1.0.0
+          fromTag: refs/tags/hub-manager_v1.0.0-rc.1
+          toTag: refs/tags/hub-manager_v1.0.0
           configuration: "/tmp/changelog.json"
           fetchViaCommits: true
+          failOnError: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Write changelog
-        run: |
-          cat <<EOF > /tmp/changelog.md
-          ${{ steps.changelog.outputs.changelog }}
-          EOF
+        env:
+          CHANGELOG: ${{ steps.changelog.outputs.changelog }}
+        run: printf '%s\n' "${CHANGELOG//refs\/tags\//}" > /tmp/changelog.md
 
       - name: Check that the files are the exact same
         uses: LouisBrunner/diff-action@ab382b451dbb2333cbb4db158d211d07fb5c82c6 # v3.0.0
