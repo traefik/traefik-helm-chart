@@ -645,7 +645,10 @@
                     },
                     "patternProperties": {
                         ".*": {
-                            "type": "object",
+                            "type": [
+                                "object",
+                                "null"
+                            ],
                             "properties": {
                                 "mode": {
                                     "type": [
@@ -655,6 +658,7 @@
                                     "enum": [
                                         "Terminate",
                                         "Passthrough",
+                                        "",
                                         null
                                     ]
                                 },

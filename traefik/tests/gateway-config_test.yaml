@@ -312,6 +312,25 @@ tests:
     asserts:
       - failedTemplate:
           errorPattern: "/gateway/listeners/websecure/options/.*got array, want string"
+  - it: should ignore an empty listener mode
+    set:
+      providers:
+        kubernetesGateway:
+          enabled: true
+      gateway:
+        listeners:
+          websecure:
+            port: 8443
+            protocol: HTTPS
+            mode: ""
+            certificateRefs:
+              - name: foo
+    asserts:
+      - equal:
+          path: spec.listeners[1].tls
+          value:
+            certificateRefs:
+              - name: foo
   - it: should fail when a listener mode is not a Gateway API TLS mode
     set:
       providers:

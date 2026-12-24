@@ -186,7 +186,7 @@ gateway:
   # -- Namespaces allowed to attach [ListenerSets](https://gateway-api.sigs.k8s.io/guides/user-guides/listener-set/) to this Gateway (Traefik >= v3.8).
   # The Gateway API default (`from: None`) rejects every ListenerSet. See [AllowedListeners](https://gateway-api.sigs.k8s.io/reference/api-spec/1.7/spec/#allowedlisteners).
   allowedListeners:  # @schema type:[object, null]
-  listeners:  # @schema patternProperties: {".*": {"type": "object", "properties": {"mode": {"type": ["string", "null"], "enum": ["Terminate", "Passthrough", null]}, "options": {"type": ["object", "null"], "additionalProperties": {"type": "string"}}}}}
+  listeners:  # @schema patternProperties: {".*": {"type": ["object", "null"], "properties": {"mode": {"type": ["string", "null"], "enum": ["Terminate", "Passthrough", "", null]}, "options": {"type": ["object", "null"], "additionalProperties": {"type": "string"}}}}}
     web:
       # -- Port is the network port. Multiple listeners may use the same port, subject to the Listener compatibility rules.
       # The port must match a port declared in ports section.
@@ -214,6 +214,7 @@ gateway:
     #   # -- TLS behavior for the TLS session initiated by the client. See [TLSModeType](https://gateway-api.sigs.k8s.io/reference/api-spec/1.7/spec/#tlsmodetype).
     #   mode:
     #   # -- [TLS options](https://doc.traefik.io/traefik/reference/routing-configuration/kubernetes/gateway-api/#listener-tls-options) of a terminating listener (Traefik >= v3.8.3).
+    #   # Requires `certificateRefs`. Values must be strings: quote them, or use `--set-string` on the command line.
     #   options:
 
 gatewayClass:  # @schema additionalProperties: false
