@@ -618,7 +618,7 @@
           - "--providers.kubernetesgateway.statusaddress.hostname={{ . }}"
              {{- end }}
              {{- if (and .service.enabled $.Values.service.enabled) }}
-          - "--providers.kubernetesgateway.statusaddress.service.name={{ .service.name | default (include "traefik.fullname" $) }}"
+          - "--providers.kubernetesgateway.statusaddress.service.name={{ .service.name | default $.Values.service.nameOverride | default (include "traefik.fullname" $) }}"
           - "--providers.kubernetesgateway.statusaddress.service.namespace={{ .service.namespace | default (include "traefik.namespace" $) }}"
              {{- end }}
             {{- end }}

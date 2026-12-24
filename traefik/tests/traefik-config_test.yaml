@@ -159,6 +159,47 @@ tests:
       - contains:
           path: spec.template.spec.containers[0].args
           content: "--providers.kubernetesingress.ingressendpoint.publishedservice=traefik/custom-service"
+  - it: should use service.nameOverride for the default published Service and statusAddress
+    set:
+      service:
+        nameOverride: ingress-nginx-controller
+      providers:
+        kubernetesIngressNGINX:
+          enabled: true
+          publishService:
+            enabled: true
+        kubernetesGateway:
+          enabled: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--providers.kubernetesingress.ingressendpoint.publishedservice=NAMESPACE/ingress-nginx-controller"
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--providers.kubernetesingressnginx.publishservice=NAMESPACE/ingress-nginx-controller"
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--providers.kubernetesgateway.statusaddress.service.name=ingress-nginx-controller"
+  - it: should prefer explicit Service names over service.nameOverride
+    set:
+      service:
+        nameOverride: ingress-nginx-controller
+      providers:
+        kubernetesIngress:
+          publishedService:
+            pathOverride: foo/bar
+        kubernetesGateway:
+          enabled: true
+          statusAddress:
+            service:
+              name: foo
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--providers.kubernetesingress.ingressendpoint.publishedservice=foo/bar"
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--providers.kubernetesgateway.statusaddress.service.name=foo"
   - it: should not have ingressEndpoint hostname when default configuration
     asserts:
       - notContains:
