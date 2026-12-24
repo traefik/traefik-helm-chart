@@ -402,8 +402,10 @@ Hash: {{ sha1sum ($cert.Cert | b64enc) }}
 --{{ join "." (list $path $key)}}={{ $value }}
         {{- else if or (kindIs "int" $value) (kindIs "int64" $value) }}
 --{{ join "." (list $path $key)}}={{ $value }}
+        {{- else if kindIs "float64" $value }}
+--{{ join "." (list $path $key)}}={{ printf "%.0f" $value }}
         {{- else if not (empty $value) }}
---{{ join "." (list $path $key)}}={{ if kindIs "slice" $value }}{{ join "," $value }}{{ else if kindIs "float64" $value }}{{ printf "%.0f" $value }}{{ else }}{{ $value }}{{ end }}
+--{{ join "." (list $path $key)}}={{ if kindIs "slice" $value }}{{ join "," $value }}{{ else }}{{ $value }}{{ end }}
         {{- end -}}
     {{- end -}}
 {{- end -}}

@@ -3400,15 +3400,21 @@
                             "properties": {
                                 "depth": {
                                     "description": "Number of trusted proxy hops to skip when extracting the client IP from the X-Forwarded-For header. 0 disables depth-based extraction. (default: 0)",
-                                    "type": "integer"
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
                                 },
                                 "excludedIPS": {
                                     "description": "List of IPs to exclude when scanning the X-Forwarded-For header to find the client IP.",
                                     "type": "array"
                                 },
                                 "ipv6Subnet": {
-                                    "description": "IPv6 subnet size used to group IPv6 addresses when checking the allow list. 0 disables subnet grouping.",
-                                    "type": "integer"
+                                    "description": "IPv6 subnet size used to group IPv6 addresses when checking the allow list. Leave unset to disable subnet grouping.",
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
                                 }
                             }
                         },
