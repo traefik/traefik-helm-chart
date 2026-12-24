@@ -3410,7 +3410,7 @@
                                     "type": "array"
                                 },
                                 "ipv6Subnet": {
-                                    "description": "IPv6 subnet size used to group IPv6 addresses when checking the allow list. Leave unset to disable subnet grouping.",
+                                    "description": "IPv6 subnet size used to group IPv6 addresses when checking the allow list. 0 disables subnet grouping.",
                                     "type": [
                                         "integer",
                                         "null"
@@ -3437,7 +3437,7 @@
                             "additionalProperties": false
                         },
                         "proxyBodySize": {
-                            "description": "Default maximum size of a client request body in bytes (default: 1048576)",
+                            "description": "Default maximum size of a client request body in bytes. 0 disables the limit (default: 1048576)",
                             "type": [
                                 "integer",
                                 "null"
@@ -3483,7 +3483,7 @@
                             ]
                         },
                         "proxyNextUpstreamTries": {
-                            "description": "Limits the number of possible tries if the backend server does not reply (default: 3)",
+                            "description": "Limits the number of possible tries if the backend server does not reply. 0 tries every available server (default: 3)",
                             "type": [
                                 "integer",
                                 "null"

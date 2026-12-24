@@ -442,3 +442,14 @@ tests:
       - template: deployment.yaml
         notExists:
           path: spec.template.spec.containers[0].args[?(@ =~ /^--providers\.kubernetesingressnginx\.ipAllowListStrategy/)]
+
+  - it: should not pass ipAllowListStrategy.ipv6Subnet when set to 0
+    set:
+      providers:
+        kubernetesIngressNGINX:
+          ipAllowListStrategy:
+            ipv6Subnet: 0
+    asserts:
+      - template: deployment.yaml
+        notExists:
+          path: spec.template.spec.containers[0].args[?(@ =~ /^--providers\.kubernetesingressnginx\.ipAllowListStrategy\.ipv6Subnet/)]
