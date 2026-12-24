@@ -108,6 +108,20 @@ When a PR needs user action on upgrade, even if it is not a breaking change, add
 5. Add an `**Upgrade Notes**` block by hand in `Changelog.md`, after the commit list and before `### Default value changes`, when a change needs user action. List the PRs that need one with `gh pr list --state merged --label kind/upgrade-note --search "merged:>=YYYY-MM-DD"`, using the date of the last release. Keep each note short and link its PR.
 6. Run `make test-changelog`, then open the PR with the `kind/release` label.
 
+If the release workflow fails, resume it. Each job skips what is already published:
+
+- Transient error: use _Re-run failed jobs_.
+- Workflow fix merged on the branch of the failed release (`master` or `v*`): start a new run there, because a re-run keeps the old workflow file. It only resumes the version that is now in `Chart.yaml`:
+
+  ```bash
+  gh workflow run release.yaml -R traefik/traefik-helm-chart --ref <branch>
+  ```
+
+- Chart, `hack/` or `changelog.json` fix needed: if the tag does not exist yet, merge the fix and start a new run. If it exists, the workflow publishes the tag, not the fix: release a new version.
+- Only `sync-hub-doc` is missing: use _Re-run failed jobs_. A new run or _Re-run all jobs_ skips it, because nothing is left to publish.
+
+A version removed by hand from the release page, GitHub Pages or ghcr.io is published again by the next run: bump `version` first.
+
 ## Philosophy (Scope Boundaries)
 
 Contributions must align with the chart's philosophy. Avoid introducing:

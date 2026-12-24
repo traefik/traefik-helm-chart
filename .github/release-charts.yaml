@@ -1,0 +1,17 @@
+# Per-chart settings read by .github/workflows/release-chart.yaml
+traefik:
+  tag_prefix: v
+  changelog_regexp: '(\\(.+\\))?'
+  # Root files copied into the chart before packaging
+  package_files: README.md EXAMPLES.md LICENSE
+  static_install: true
+  make_latest: legacy
+  sync_hub_doc: true
+
+hub-manager:
+  tag_prefix: hub-manager_v
+  changelog_regexp: '\\((hub-manager.*)\\)'
+  package_files: LICENSE
+  static_install: false
+  make_latest: "false"
+  sync_hub_doc: false
