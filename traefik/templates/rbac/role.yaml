@@ -82,7 +82,6 @@ rules:
       - watch
 {{- if or (and (has . $ingressNamespaces) $.Values.providers.kubernetesIngress.enabled) (and (has . $ingressNGINXNamespaces) $.Values.providers.kubernetesIngressNGINX.enabled) }}
   - apiGroups:
-      - extensions
       - networking.k8s.io
     resources:
       - ingresses
@@ -91,7 +90,6 @@ rules:
       - list
       - watch
   - apiGroups:
-      - extensions
       - networking.k8s.io
     resources:
       - ingresses/status
