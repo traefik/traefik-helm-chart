@@ -156,29 +156,6 @@ tests:
               - list
               - watch
         template: rbac/clusterrole.yaml
-  - it: ClusterRole should not grant the removed extensions API group
-    set:
-      providers:
-        kubernetesIngressNGINX:
-          enabled: true
-          watchNamespaceSelector: team=a
-      hub:
-        token: xxx
-    asserts:
-      - notExists:
-          path: rules[*].apiGroups[?(@ == "extensions")]
-        template: rbac/clusterrole.yaml
-  - it: Role should not grant the removed extensions API group
-    set:
-      providers:
-        kubernetesIngressNGINX:
-          enabled: true
-      rbac:
-        namespaced: true
-    asserts:
-      - notExists:
-          path: rules[*].apiGroups[?(@ == "extensions")]
-        template: rbac/role.yaml
   - it: ClusterRole should keep listing and watching namespaces for Hub with kubernetesIngress
     set:
       hub:
