@@ -201,6 +201,114 @@ tests:
       - equal:
           path: spec.listeners[1].tls.mode
           value: Terminate
+  - it: should be possible to set tls options
+    set:
+      providers:
+        kubernetesGateway:
+          enabled: true
+      gateway:
+        listeners:
+          websecure:
+            port: 8443
+            protocol: HTTPS
+            mode: Terminate
+            certificateRefs:
+              - name: foo
+            options:
+              traefik.io/tls-min-version: VersionTLS13
+              traefik.io/tls-sni-strict: "true"
+    asserts:
+      - equal:
+          path: spec.listeners[1].tls.options
+          value:
+            traefik.io/tls-min-version: VersionTLS13
+            traefik.io/tls-sni-strict: "true"
+      - equal:
+          path: spec.listeners[1].tls.certificateRefs[0].name
+          value: foo
+  - it: should fail when tls options are set without certificateRefs
+    set:
+      providers:
+        kubernetesGateway:
+          enabled: true
+      gateway:
+        listeners:
+          websecure:
+            port: 8443
+            protocol: TLS
+            options:
+              traefik.io/tls-min-version: VersionTLS13
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: options on gateway listener websecure require a terminating HTTPS or TLS listener with certificateRefs"
+  - it: should fail when tls options are set on a passthrough listener
+    set:
+      providers:
+        kubernetesGateway:
+          enabled: true
+      gateway:
+        listeners:
+          websecure:
+            port: 8443
+            protocol: TLS
+            mode: Passthrough
+            certificateRefs:
+              - name: foo
+            options:
+              traefik.io/tls-min-version: VersionTLS13
+    asserts:
+      - failedTemplate:
+          errorMessage: "ERROR: options on gateway listener websecure require a terminating HTTPS or TLS listener with certificateRefs"
+  - it: should fail when a tls option is an unquoted boolean
+    set:
+      providers:
+        kubernetesGateway:
+          enabled: true
+      gateway:
+        listeners:
+          websecure:
+            port: 8443
+            protocol: HTTPS
+            certificateRefs:
+              - name: foo
+            options:
+              traefik.io/tls-sni-strict: true
+    asserts:
+      - failedTemplate:
+          errorPattern: "/gateway/listeners/websecure/options/.*got boolean, want string"
+  - it: should ignore an empty listener mode
+    set:
+      providers:
+        kubernetesGateway:
+          enabled: true
+      gateway:
+        listeners:
+          websecure:
+            port: 8443
+            protocol: HTTPS
+            mode: ""
+            certificateRefs:
+              - name: foo
+    asserts:
+      - equal:
+          path: spec.listeners[1].tls
+          value:
+            certificateRefs:
+              - name: foo
+  - it: should fail when a listener mode is not a Gateway API TLS mode
+    set:
+      providers:
+        kubernetesGateway:
+          enabled: true
+      gateway:
+        listeners:
+          websecure:
+            port: 8443
+            protocol: TLS
+            mode: passthrough
+    asserts:
+      - failedTemplate:
+          errorPattern: "/gateway/listeners/websecure/mode': value must be one of 'Terminate', 'Passthrough'"
   - it: should be possible to set protocol
     set:
       providers:

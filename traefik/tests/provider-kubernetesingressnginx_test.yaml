@@ -420,3 +420,36 @@ tests:
         contains:
           path: spec.template.spec.containers[0].args
           content: "--providers.kubernetesingressnginx.ipAllowListStrategy.ipv6subnet=1.2.3.4/32"
+
+  - it: should keep integer settings when set to 0
+    set:
+      providers:
+        kubernetesIngressNGINX:
+          proxyBodySize: 0
+          proxyNextUpstreamTries: 0
+    asserts:
+      - template: deployment.yaml
+        contains:
+          path: spec.template.spec.containers[0].args
+          content: "--providers.kubernetesingressnginx.proxyBodySize=0"
+      - template: deployment.yaml
+        contains:
+          path: spec.template.spec.containers[0].args
+          content: "--providers.kubernetesingressnginx.proxyNextUpstreamTries=0"
+
+  - it: should not set ipAllowListStrategy flags by default
+    asserts:
+      - template: deployment.yaml
+        notExists:
+          path: spec.template.spec.containers[0].args[?(@ =~ /^--providers\.kubernetesingressnginx\.ipAllowListStrategy/)]
+
+  - it: should not pass ipAllowListStrategy.ipv6Subnet when set to 0
+    set:
+      providers:
+        kubernetesIngressNGINX:
+          ipAllowListStrategy:
+            ipv6Subnet: 0
+    asserts:
+      - template: deployment.yaml
+        notExists:
+          path: spec.template.spec.containers[0].args[?(@ =~ /^--providers\.kubernetesingressnginx\.ipAllowListStrategy\.ipv6Subnet/)]

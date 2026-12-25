@@ -57,6 +57,9 @@ spec:
       {{- if and (eq .protocol  "HTTPS") (not .certificateRefs) }}
         {{- fail "ERROR: certificateRefs needs to be specified using HTTPS" }}
       {{- end }}
+      {{- if and .options (or (eq .mode "Passthrough") (not .certificateRefs)) }}
+        {{- fail (printf "ERROR: options on gateway listener %s require a terminating HTTPS or TLS listener with certificateRefs" $name) }}
+      {{- end }}
       {{- if or .certificateRefs .mode }}
       tls:
         {{- with .mode }}
@@ -64,6 +67,10 @@ spec:
         {{- end }}
         {{- with .certificateRefs }}
         certificateRefs:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+        {{- with .options }}
+        options:
           {{- toYaml . | nindent 10 }}
         {{- end }}
       {{- end }}

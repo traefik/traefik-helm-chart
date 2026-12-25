@@ -24,8 +24,8 @@ spec:
   jobLabel: {{ . }}
   {{- end }}
   endpoints:
-    - targetPort: metrics
-      path: /{{ .Values.metrics.prometheus.entryPoint }}
+    - targetPort: {{ include "traefik.portreference" .Values.metrics.prometheus.entryPoint }}
+      path: /metrics
       {{- with .Values.metrics.prometheus.serviceMonitor.honorLabels }}
       honorLabels: {{ . }}
       {{- end }}

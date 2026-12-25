@@ -243,8 +243,10 @@ It requires a dict with "Version" and "Hub".
        {{- $hubProxyVersion = "v3.7.17" }}
      {{- else if semverCompare ">=v3.22.0-0 <v3.22.0-rc.2" $version }}
        {{- $hubProxyVersion = "v3.8.0-rc.1" }}
-     {{- else if semverCompare ">=v3.22.0-rc.2" $version }}
+     {{- else if semverCompare ">=v3.22.0-rc.2 <v3.22.0-rc.3" $version }}
        {{- $hubProxyVersion = "v3.8.2" }}
+     {{- else if semverCompare ">=v3.22.0-rc.3" $version }}
+       {{- $hubProxyVersion = "v3.8.3" }}
      {{- end -}}
    {{- end -}}
    {{- $hubProxyVersion }}
@@ -400,8 +402,10 @@ Hash: {{ sha1sum ($cert.Cert | b64enc) }}
 --{{ join "." (list $path $key)}}={{ $value }}
         {{- else if or (kindIs "int" $value) (kindIs "int64" $value) }}
 --{{ join "." (list $path $key)}}={{ $value }}
+        {{- else if kindIs "float64" $value }}
+--{{ join "." (list $path $key)}}={{ printf "%.0f" $value }}
         {{- else if not (empty $value) }}
---{{ join "." (list $path $key)}}={{ if kindIs "slice" $value }}{{ join "," $value }}{{ else if kindIs "float64" $value }}{{ printf "%.0f" $value }}{{ else }}{{ $value }}{{ end }}
+--{{ join "." (list $path $key)}}={{ if kindIs "slice" $value }}{{ join "," $value }}{{ else }}{{ $value }}{{ end }}
         {{- end -}}
     {{- end -}}
 {{- end -}}
