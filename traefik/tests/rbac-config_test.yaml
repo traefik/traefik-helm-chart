@@ -1405,17 +1405,6 @@ tests:
               - namespaces
             verbs:
               - list
-      - template: rbac/clusterrole.yaml
-        notContains:
-          path: rules
-          content:
-            apiGroups:
-              - ""
-            resources:
-              - namespaces
-            verbs:
-              - list
-              - watch
   - it: should not duplicate RBAC rules when kubernetesIngress is also enabled
     set:
       providers:

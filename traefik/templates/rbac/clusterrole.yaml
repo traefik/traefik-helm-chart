@@ -52,22 +52,18 @@ rules:
       - ingresses/status
     verbs:
       - update
-  {{- end -}}
-  {{- $nginxListsNamespaces := and .Values.providers.kubernetesIngressNGINX.enabled .Values.providers.kubernetesIngressNGINX.watchNamespaceSelector }}
-  {{- $hubWithIngress := and .Values.hub.token (or .Values.providers.kubernetesIngress.enabled .Values.providers.kubernetesIngressNGINX.enabled) }}
-  {{- if or $nginxListsNamespaces $hubWithIngress }}
+  {{- if or .Values.hub.token (and .Values.providers.kubernetesIngressNGINX.enabled .Values.providers.kubernetesIngressNGINX.watchNamespaceSelector) }}
   - apiGroups:
       - ""
     resources:
       - namespaces
     verbs:
       - list
-    {{- if $hubWithIngress }}
+    {{- if .Values.hub.token }}
       - watch
     {{- end }}
-  {{- end -}}
-  {{- if .Values.providers.kubernetesCRD.enabled }}
-   {{- if and .Values.hub.token (not .Values.providers.kubernetesIngress.enabled) (not .Values.providers.kubernetesIngressNGINX.enabled) }}
+  {{- end }}
+  {{- else if and .Values.hub.token .Values.providers.kubernetesCRD.enabled }}
   - apiGroups:
       - networking.k8s.io
     resources:
@@ -76,7 +72,8 @@ rules:
       - get
       - list
       - watch
-   {{- end }}
+  {{- end -}}
+  {{- if .Values.providers.kubernetesCRD.enabled }}
   - apiGroups:
       - traefik.io
     resources:
