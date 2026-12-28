@@ -28,14 +28,14 @@ jobs:
           git config user.email "$GITHUB_ACTOR@users.noreply.github.com"
 
       - name: Check hub-manager if values schema is up-to-date
-        uses: losisin/helm-values-schema-json-action@3bbbe5960e765b4e45205e6b3af45daeaec7d7f5 # v3.2.1
+        uses: losisin/helm-values-schema-json-action@7cfeccbac7065ba2c040c32ecc6b427e9e5af7be # v4.0.1
         with:
           working-directory: hub-manager
           fail-on-diff: true
           useHelmDocs: true
 
       - name: Check traefik if values schema is up-to-date
-        uses: losisin/helm-values-schema-json-action@3bbbe5960e765b4e45205e6b3af45daeaec7d7f5 # v3.2.1
+        uses: losisin/helm-values-schema-json-action@7cfeccbac7065ba2c040c32ecc6b427e9e5af7be # v4.0.1
         with:
           working-directory: traefik
           fail-on-diff: true
