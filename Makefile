@@ -1,6 +1,4 @@
-.PHONY: lint lint-md test snapshots test-changelog check-renovate vks-acd test-vks-acd
-
-IMAGE_CHART_TESTING=quay.io/helmpack/chart-testing:v3.15.0
+.PHONY: lint lint-md test test-install snapshots test-changelog check-renovate vks-acd test-vks-acd
 
 snapshots:
 	@mkdir -p hub-manager/tests/__snapshot__
@@ -31,10 +29,11 @@ lint-md:
 	mise exec -- rumdl check EXAMPLES.md README.md CONTRIBUTING.md hub-manager/README.md
 
 docs:
-	mise exec -- helm-docs -o VALUES.md
+	mise exec -- helm-docs -o VALUES.md --skip-version-footer
 
-test-%:
-	docker run ${DOCKER_ARGS} --network=host --env GIT_SAFE_DIR="true" --entrypoint /bin/sh --rm -v $(CURDIR):/charts -v $(HOME)/.kube:/root/.kube -w /charts $(IMAGE_CHART_TESTING) /charts/hack/ct.sh $*
+test-install:
+	kubectl create namespace traefik
+	mise exec -- ct install --charts traefik
 
 schema:
 	cd hub-manager && mise exec -- schema --use-helm-docs

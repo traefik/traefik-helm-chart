@@ -73,13 +73,6 @@
     {
       customType: 'regex',
       datasourceTemplate: 'docker',
-      managerFilePatterns: ['/^Makefile/'],
-      versioningTemplate: 'docker',
-      matchStrings: ['IMAGE_(.+)=(?<depName>.*?):(?<currentValue>.*)'],
-    },
-    {
-      customType: 'regex',
-      datasourceTemplate: 'docker',
       depNameTemplate: 'traefik',
       // Anchored, else it also matches hub-manager/VALUES.md.
       managerFilePatterns: ['/^traefik/VALUES\\.md$/'],
@@ -99,16 +92,6 @@
         "!\\[AppVersion:\\s*(?<currentValue>[\\w+\\.\\-]*)\\]",
         "\\(https:\\/\\/img\\.shields\\.io\\/badge\\/AppVersion-(?<currentValue>[\\w+\\.\\-]*)-informational.+\\)"
       ]
-    },
-    // Same version as helm-docs in mise.toml, else the docs check fails.
-    {
-      customType: 'regex',
-      datasourceTemplate: 'github-releases',
-      depNameTemplate: 'helm-docs',
-      packageNameTemplate: 'norwoodj/helm-docs',
-      managerFilePatterns: ['/^(traefik|hub-manager)/VALUES\\.md$/'],
-      matchStrings: ['\\[helm-docs (?<currentValue>[^\\]]+)\\]\\(https://github\\.com/norwoodj/helm-docs/releases/[^)]+\\)'],
-      autoReplaceStringTemplate: '[helm-docs {{{newValue}}}](https://github.com/norwoodj/helm-docs/releases/{{{newValue}}})',
     },
     {
       customType: 'regex',
