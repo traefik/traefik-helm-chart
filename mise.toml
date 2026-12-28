@@ -3,6 +3,7 @@ helm = "4.3.3"
 helm-ct = "3.15.0"
 helm-docs = "1.16.1"
 jq = "1.8.2"
+python = "3.15.3" # for the pipx tools
 rumdl = "0.4.4"
 uv = "0.14.0" # installs the pipx tools
 yq = "4.55.1"

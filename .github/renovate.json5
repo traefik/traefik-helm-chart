@@ -55,18 +55,11 @@
       matchPackageNames: ['bpsoraggi/helm-gh-pages'],
       enabled: false,
     },
-    // We need to group all GH actions PRs to reduce number of PRs to review
+    // One PR, majors too: mise tools share mise.lock, so separate PRs conflict.
     {
-      "groupName": "GitHub actions",
-      "groupSlug": "gh-actions",
-      "matchManagers": ["github-actions"],
-      "matchUpdateTypes": ["major"]
-    },
-    {
-      "groupName": "GitHub actions",
-      "groupSlug": "gh-actions",
-      "matchManagers": ["github-actions"],
-      "matchUpdateTypes": ["minor", "patch"]
+      groupName: 'tooling',
+      separateMajorMinor: false,
+      matchManagers: ['github-actions', 'mise'],
     },
   ],
   customManagers: [
