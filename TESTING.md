@@ -40,8 +40,8 @@ The static test suite has the following properties:
 
 The static test suite is implemented with the tool [`ct` (Chart Testing)](https://github.com/helm/chart-testing):
 
-- `ct`, helm, yamllint and yamale are pinned in `mise.toml`.
-- `ct` reads its configuration from `.ct/`. `chart_schema.yaml` and `lintconf.yaml` are the upstream defaults.
+- `ct` is pinned in `mise.toml`. It needs `helm` on your PATH.
+- `ct` reads its configuration from `.ct/ct.yaml`.
 
 #### VKS add-on definition
 

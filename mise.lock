@@ -71,23 +71,6 @@ checksum_source = "mise-versions"
 url = "https://github.com/traefik/helm-changelog/releases/download/v1.0.0/helm-changelog_v1.0.0_darwin_arm64.tar.gz"
 url_api = "https://api.github.com/repos/traefik/helm-changelog/releases/assets/382754231"
 
-[[tools.helm]]
-version = "4.3.3"
-backend = "aqua:helm/helm"
-specifiers = ["4.3.3"]
-
-[tools.helm."platforms.linux-arm64"]
-checksum = "sha256:4df87b2eb63600185b960efb3eb16524e4cc50a0165555943639fae4ca462637"
-url = "https://get.helm.sh/helm-v4.3.3-linux-arm64.tar.gz"
-
-[tools.helm."platforms.linux-x64"]
-checksum = "sha256:6cdf79e68da335e67f615c89c9ff090ff4733dbfef5ee8fd5f93ffbdd7460656"
-url = "https://get.helm.sh/helm-v4.3.3-linux-amd64.tar.gz"
-
-[tools.helm."platforms.macos-arm64"]
-checksum = "sha256:f9159afca8952e25e7fd4f9b74b07cb402b11a6c38c5366f930cfd2ef27f5462"
-url = "https://get.helm.sh/helm-v4.3.3-darwin-arm64.tar.gz"
-
 [[tools.helm-ct]]
 version = "3.15.0"
 backend = "aqua:helm/chart-testing"
@@ -157,38 +140,6 @@ url = "https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-macos-arm64"
 url_api = "https://api.github.com/repos/jqlang/jq/releases/assets/453012783"
 provenance = "github-attestations"
 
-[[tools."pipx:yamale"]]
-version = "6.1.0"
-backend = "pipx:yamale"
-specifiers = ["6.1.0"]
-uv = { path = ".mise/locks/pipx-yamale/6.1.0", digest = "sha256:d344480917d09111150074929b18452643513cd30ca8c0f0d0acf5df80cf5832" }
-
-[[tools."pipx:yamllint"]]
-version = "1.38.0"
-backend = "pipx:yamllint"
-specifiers = ["1.38.0"]
-uv = { path = ".mise/locks/pipx-yamllint/1.38.0", digest = "sha256:97be86be182a40e8121cf8dfb9015e6cc05ca3584135dc23a431143ae7e586fa" }
-
-[[tools.python]]
-version = "3.15.3"
-backend = "core:python"
-specifiers = ["3.15.3"]
-
-[tools.python."platforms.linux-arm64"]
-checksum = "sha256:f3cc37a6c2bc9e6e7b1dbae6c4b831a9c40721e06030b8421d0dc1669057e46d"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.15.3+20261215-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz"
-provenance = "github-attestations"
-
-[tools.python."platforms.linux-x64"]
-checksum = "sha256:8b24d2ebd7326059c68fabc9101526523421fc54b3a56e89e77b113111677da5"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.15.3+20261215-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
-provenance = "github-attestations"
-
-[tools.python."platforms.macos-arm64"]
-checksum = "sha256:84b278fa787bc1df60ca98b94e717170ac663718e63e0babaa5777d152578646"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.15.3+20261215-aarch64-apple-darwin-install_only_stripped.tar.gz"
-provenance = "github-attestations"
-
 [[tools.rumdl]]
 version = "0.4.4"
 backend = "aqua:rvben/rumdl"
@@ -210,29 +161,6 @@ provenance = "github-attestations"
 checksum = "sha256:6ee1a1063538cc8d999634d050540ce52f9dc4b166fc667d140d5703bfd0ff92"
 url = "https://github.com/rvben/rumdl/releases/download/v0.4.4/rumdl-v0.4.4-aarch64-apple-darwin.tar.gz"
 url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/930763905"
-provenance = "github-attestations"
-
-[[tools.uv]]
-version = "0.14.0"
-backend = "aqua:astral-sh/uv"
-specifiers = ["0.14.0"]
-
-[tools.uv."platforms.linux-arm64"]
-checksum = "sha256:8c02faed8eca1fba99194a9ee56c4795ff78d894bb28559cc2898257d7a88fef"
-url = "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/898257719"
-provenance = "github-attestations"
-
-[tools.uv."platforms.linux-x64"]
-checksum = "sha256:5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9"
-url = "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/898258101"
-provenance = "github-attestations"
-
-[tools.uv."platforms.macos-arm64"]
-checksum = "sha256:9f29a3f22aff771cb5695eb5e3f77e359177e6d09ea0278b0aa3928ec6b63fb1"
-url = "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/898257654"
 provenance = "github-attestations"
 
 [[tools.yq]]

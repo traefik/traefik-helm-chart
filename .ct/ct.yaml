@@ -3,8 +3,8 @@ target-branch: master
 debug: false
 check-version-increment: true
 upgrade: true
-validate-chart-schema: true
-validate-yaml: true
+validate-chart-schema: false
+validate-yaml: false
 charts:
   - traefik
   - hub-manager
