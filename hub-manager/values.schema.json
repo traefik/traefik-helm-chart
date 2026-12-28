@@ -1,297 +1,463 @@
 {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "type": "object",
-    "properties": {
-        "affinity": {
-            "description": "[Affinity](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#affinity-and-anti-affinity) applied to both the Deployment and the migration job",
-            "type": "object"
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "image": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "registry": {
+          "description": "Hub-manager image host registry",
+          "type": [
+            "string",
+            "null"
+          ]
         },
-        "autoscaling": {
-            "type": "object",
-            "properties": {
-                "enabled": {
-                    "description": "Create HorizontalPodAutoscaler object",
-                    "type": "boolean"
-                },
-                "spec": {
-                    "description": "Spec of the HPA",
-                    "type": "object",
-                    "properties": {
-                        "maxReplicas": {
-                            "type": "integer"
-                        },
-                        "metrics": {
-                            "type": "array",
-                            "items": {
-                                "type": "object",
-                                "properties": {
-                                    "resource": {
-                                        "type": "object",
-                                        "properties": {
-                                            "name": {
-                                                "type": "string"
-                                            },
-                                            "target": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "averageUtilization": {
-                                                        "type": "integer"
-                                                    },
-                                                    "type": {
-                                                        "type": "string"
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    },
-                                    "type": {
-                                        "type": "string"
-                                    }
-                                }
-                            }
-                        },
-                        "minReplicas": {
-                            "type": "integer"
-                        },
-                        "scaleTargetRef": {
-                            "type": "object",
-                            "properties": {
-                                "apiVersion": {
-                                    "type": "string"
-                                },
-                                "kind": {
-                                    "type": "string"
-                                },
-                                "name": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "additionalProperties": false
+        "repository": {
+          "description": "Hub-manager image repository",
+          "type": [
+            "string",
+            "null"
+          ]
         },
-        "deployment": {
-            "type": "object",
-            "properties": {
-                "annotations": {
-                    "description": "Additional deployment annotations",
-                    "type": "object"
-                },
-                "imagePullSecrets": {
-                    "description": "Pull secret for fetching container image",
-                    "type": "array"
-                },
-                "labels": {
-                    "description": "Additional deployment labels (e.g. for filtering deployment by custom labels)",
-                    "type": "object"
-                },
-                "lifecycle": {
-                    "description": "Pod lifecycle actions",
-                    "type": "object"
-                },
-                "podAnnotations": {
-                    "description": "Additional pod annotations (e.g. for mesh injection or prometheus scraping)",
-                    "type": "object"
-                },
-                "podLabels": {
-                    "description": "Additional Pod labels (e.g. for filtering Pod by custom labels)",
-                    "type": "object"
-                },
-                "replicas": {
-                    "description": "Number of pods of the deployment",
-                    "type": "integer"
-                },
-                "updateStrategy": {
-                    "type": "object",
-                    "properties": {
-                        "rollingUpdate": {
-                            "type": "object",
-                            "properties": {
-                                "maxSurge": {
-                                    "description": "Maximum number of Pods that can be created over the desired number of Pods",
-                                    "type": [
-                                        "integer",
-                                        "string",
-                                        "null"
-                                    ]
-                                },
-                                "maxUnavailable": {
-                                    "description": "Maximum number of Pods that can be unavailable during the update",
-                                    "type": [
-                                        "integer",
-                                        "string",
-                                        "null"
-                                    ]
-                                }
-                            }
-                        },
-                        "type": {
-                            "description": "Customize updateStrategy of Deployment",
-                            "type": "string"
-                        }
-                    },
-                    "additionalProperties": false
-                }
-            }
+        "tag": {
+          "description": "defaults to appVersion. It's used for version checking, even prefixed with experimental- or latest-",
+          "type": [
+            "string",
+            "null"
+          ]
         },
-        "image": {
-            "type": "object",
-            "properties": {
-                "pullPolicy": {
-                    "description": "Hub-manager image pull policy",
-                    "type": "string"
-                },
-                "registry": {
-                    "description": "Hub-manager image host registry",
-                    "type": "string"
-                },
-                "repository": {
-                    "description": "Hub-manager image repository",
-                    "type": "string"
-                },
-                "tag": {
-                    "description": "defaults to appVersion. It's used for version checking, even prefixed with experimental- or latest-",
-                    "type": [
-                        "string",
-                        "null"
-                    ]
-                }
-            },
-            "additionalProperties": false
-        },
-        "logs": {
-            "type": "object",
-            "properties": {
-                "level": {
-                    "description": "Alternative logging levels are TRACE, DEBUG, INFO, WARN, ERROR, FATAL, and PANIC",
-                    "default": "INFO",
-                    "type": "string",
-                    "enum": [
-                        "TRACE",
-                        "DEBUG",
-                        "INFO",
-                        "WARN",
-                        "ERROR",
-                        "FATAL",
-                        "PANIC"
-                    ]
-                }
-            }
-        },
-        "migration": {
-            "type": "object",
-            "properties": {
-                "annotations": {
-                    "description": "Additional migration job annotations",
-                    "type": "object"
-                },
-                "labels": {
-                    "description": "Additional migration job labels",
-                    "type": "object"
-                }
-            }
-        },
-        "nodeSelector": {
-            "description": "nodeSelector is the simplest recommended form of node selection constraint",
-            "type": "object"
-        },
-        "postgres": {
-            "type": "object",
-            "properties": {
-                "encryptionKey": {
-                    "description": "Name of Secret with key 'postgres-encryption-key' set to a valid encryption key",
-                    "type": "string"
-                },
-                "uri": {
-                    "description": "Name of Secret with key 'postgres-uri' set to a valid Postgres connection string",
-                    "type": "string"
-                }
-            }
-        },
-        "resources": {
-            "description": "[Resources](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/) for container",
-            "type": "object"
-        },
-        "securityContext": {
-            "description": "[SecurityContext](https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/pod-v1/#security-context-1)",
-            "type": "object",
-            "properties": {
-                "allowPrivilegeEscalation": {
-                    "type": "boolean"
-                },
-                "capabilities": {
-                    "type": "object",
-                    "properties": {
-                        "drop": {
-                            "type": "array",
-                            "items": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                },
-                "readOnlyRootFilesystem": {
-                    "type": "boolean"
-                },
-                "runAsGroup": {
-                    "type": "integer"
-                },
-                "runAsUser": {
-                    "type": "integer"
-                },
-                "seccompProfile": {
-                    "type": "object",
-                    "properties": {
-                        "type": {
-                            "type": "string"
-                        }
-                    }
-                }
-            }
-        },
-        "service": {
-            "type": "object",
-            "properties": {
-                "annotations": {
-                    "description": "Additional annotations",
-                    "type": "object"
-                }
-            }
-        },
-        "token": {
-            "description": "Name of Secret with key 'token' set to a valid license token",
-            "type": "string"
-        },
-        "tolerations": {
-            "description": "Tolerations allow the scheduler to schedule pods with matching taints",
-            "type": "array"
-        },
-        "tracing": {
-            "type": "object",
-            "properties": {
-                "address": {
-                    "description": "Address to send traces",
-                    "type": "string"
-                },
-                "insecure": {
-                    "description": "use HTTP instead of HTTPS",
-                    "type": "boolean"
-                },
-                "password": {
-                    "description": "Name of Secret with key 'tracing-password' set to a valid password",
-                    "type": "string"
-                },
-                "probability": {
-                    "description": "Probability to send traces",
-                    "type": "string"
-                },
-                "username": {
-                    "description": "Username to connect to tracing address",
-                    "type": "string"
-                }
-            }
+        "pullPolicy": {
+          "description": "Hub-manager image pull policy",
+          "type": [
+            "string",
+            "null"
+          ]
         }
+      },
+      "additionalProperties": false
+    },
+    "token": {
+      "description": "Name of Secret with key 'token' set to a valid license token",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "logs": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "level": {
+          "description": "Alternative logging levels are TRACE, DEBUG, INFO, WARN, ERROR, FATAL, and PANIC",
+          "default": "INFO",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "TRACE",
+            "DEBUG",
+            "INFO",
+            "WARN",
+            "ERROR",
+            "FATAL",
+            "PANIC",
+            null
+          ]
+        }
+      }
+    },
+    "deployment": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "replicas": {
+          "description": "Number of pods of the deployment",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "annotations": {
+          "description": "Additional deployment annotations",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "labels": {
+          "description": "Additional deployment labels (e.g. for filtering deployment by custom labels)",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "podAnnotations": {
+          "description": "Additional pod annotations (e.g. for mesh injection or prometheus scraping)",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "podLabels": {
+          "description": "Additional Pod labels (e.g. for filtering Pod by custom labels)",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "imagePullSecrets": {
+          "description": "Pull secret for fetching container image",
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "lifecycle": {
+          "description": "Pod lifecycle actions",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "updateStrategy": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "type": {
+              "description": "Customize updateStrategy of Deployment",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "rollingUpdate": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "maxUnavailable": {
+                  "description": "Maximum number of Pods that can be unavailable during the update",
+                  "type": [
+                    "integer",
+                    "string",
+                    "null"
+                  ]
+                },
+                "maxSurge": {
+                  "description": "Maximum number of Pods that can be created over the desired number of Pods",
+                  "type": [
+                    "integer",
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "migration": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "annotations": {
+          "description": "Additional migration job annotations",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "labels": {
+          "description": "Additional migration job labels",
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    },
+    "service": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "annotations": {
+          "description": "Additional annotations",
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    },
+    "autoscaling": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "enabled": {
+          "description": "Create HorizontalPodAutoscaler object",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "spec": {
+          "description": "Spec of the HPA",
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "scaleTargetRef": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "apiVersion": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "kind": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "minReplicas": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "maxReplicas": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "metrics": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "properties": {
+                  "resource": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "target": {
+                        "type": "object",
+                        "properties": {
+                          "averageUtilization": {
+                            "type": "integer"
+                          },
+                          "type": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "type": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "resources": {
+      "description": "[Resources](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/) for container",
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "affinity": {
+      "description": "[Affinity](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#affinity-and-anti-affinity) applied to both the Deployment and the migration job",
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "nodeSelector": {
+      "description": "nodeSelector is the simplest recommended form of node selection constraint",
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "tolerations": {
+      "description": "Tolerations allow the scheduler to schedule pods with matching taints",
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "securityContext": {
+      "description": "[SecurityContext](https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/pod-v1/#security-context-1)",
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "allowPrivilegeEscalation": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "readOnlyRootFilesystem": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "runAsUser": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "runAsGroup": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "seccompProfile": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "capabilities": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "drop": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "postgres": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "uri": {
+          "description": "Name of Secret with key 'postgres-uri' set to a valid Postgres connection string",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "encryptionKey": {
+          "description": "Name of Secret with key 'postgres-encryption-key' set to a valid encryption key",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "tracing": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "address": {
+          "description": "Address to send traces",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "insecure": {
+          "description": "use HTTP instead of HTTPS",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "probability": {
+          "description": "Probability to send traces",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "username": {
+          "description": "Username to connect to tracing address",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "password": {
+          "description": "Name of Secret with key 'tracing-password' set to a valid password",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
     }
+  }
 }
