@@ -27,19 +27,16 @@ jobs:
           git config user.name "$GITHUB_ACTOR"
           git config user.email "$GITHUB_ACTOR@users.noreply.github.com"
 
-      - name: Check hub-manager if values schema is up-to-date
-        uses: losisin/helm-values-schema-json-action@7cfeccbac7065ba2c040c32ecc6b427e9e5af7be # v4.0.1
-        with:
-          working-directory: hub-manager
-          fail-on-diff: true
-          useHelmDocs: true
+      - name: Install tools from mise.toml
+        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
 
-      - name: Check traefik if values schema is up-to-date
-        uses: losisin/helm-values-schema-json-action@7cfeccbac7065ba2c040c32ecc6b427e9e5af7be # v4.0.1
-        with:
-          working-directory: traefik
-          fail-on-diff: true
-          useHelmDocs: true
+      - name: Check values schemas
+        run: |
+          make schema
+          if ! git diff --exit-code -- traefik/values.schema.json hub-manager/values.schema.json; then
+            echo "The values schemas are out of date. Run make schema"
+            exit 1
+          fi
 
       - name: Lint Chart
         run: make lint

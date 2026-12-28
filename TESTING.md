@@ -4,7 +4,9 @@ This Helm Chart requires extensive testing to ensure expected behavior are met f
 
 ## Requirements
 
-All tests are run using Docker; no further dependencies are required.
+- `make test`: [Helm](https://helm.sh/docs/intro/install/) and the [helm-unittest](https://github.com/helm-unittest/helm-unittest) plugin
+- `make lint`: Docker
+- `make docs`, `make schema`, `make changelog` and the VKS targets: [mise](https://mise.jdx.dev), which installs the tools pinned in `mise.toml`
 
 ## Test Driven Development
 
@@ -53,4 +55,4 @@ the `ct` configuration.
 - The CI runs `make vks-acd` and fails if it changes either file.
 - `make test-vks-acd` checks that the script rewrites an annotation that does not decode or is on more than one line. The CI runs it too.
 
-Both targets need [mikefarah yq](https://github.com/mikefarah/yq) v4 and jq on the host. See [traefik/vks/README.md](traefik/vks/README.md).
+See [traefik/vks/README.md](traefik/vks/README.md).

@@ -12,7 +12,7 @@
   gitAuthor: 'traefiker <30906710+traefiker@users.noreply.github.com>',
   rebaseWhen: 'conflicted',
   labels: ['📌 dependencies'],
-  enabledManagers: ['github-actions', 'custom.regex'],
+  enabledManagers: ['github-actions', 'custom.regex', 'mise'],
   hostRules: [
     {
       abortIgnoreStatusCodes: [404],
@@ -104,13 +104,13 @@
         "\\(https:\\/\\/img\\.shields\\.io\\/badge\\/AppVersion-(?<currentValue>[\\w+\\.\\-]*)-informational.+\\)"
       ]
     },
-    // Same version as IMAGE_HELM_DOCS in Makefile, else the docs check fails.
+    // Same version as helm-docs in mise.toml, else the docs check fails.
     {
       customType: 'regex',
-      datasourceTemplate: 'docker',
-      depNameTemplate: 'jnorwood/helm-docs',
+      datasourceTemplate: 'github-releases',
+      depNameTemplate: 'helm-docs',
+      packageNameTemplate: 'norwoodj/helm-docs',
       managerFilePatterns: ['/^(traefik|hub-manager)/VALUES\\.md$/'],
-      versioningTemplate: 'docker',
       matchStrings: ['\\[helm-docs (?<currentValue>[^\\]]+)\\]\\(https://github\\.com/norwoodj/helm-docs/releases/[^)]+\\)'],
       autoReplaceStringTemplate: '[helm-docs {{{newValue}}}](https://github.com/norwoodj/helm-docs/releases/{{{newValue}}})',
     },
