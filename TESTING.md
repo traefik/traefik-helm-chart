@@ -4,8 +4,7 @@ This Helm Chart requires extensive testing to ensure expected behavior are met f
 
 ## Requirements
 
-- [mise](https://mise.jdx.dev), which installs the tools pinned in `mise.toml`
-- Docker, for `make lint`
+[mise](https://mise.jdx.dev), which installs the tools pinned in `mise.toml`.
 
 ## Test Driven Development
 
@@ -41,10 +40,8 @@ The static test suite has the following properties:
 
 The static test suite is implemented with the tool [`ct` (Chart Testing)](https://github.com/helm/chart-testing):
 
-- The Docker image of `ct` is used to ensure all sub-dependencies (helm, kubectl, yamale, etc.) are met for an easier experience for contributor.
-- All configuration of `ct` and linters are stored in the directory `lint/`. In particular, the file `lint/ct.yaml` contains
-the `ct` configuration.
-- Version Increment Check is done against the against the original repository, with the branch `master`. This repository is added as an additional git remote named `traefik` by the make target `lint`. If you wish to temporarly change this behavior, please edit the files `Makefile` and `lint/ct.yaml`.
+- `ct`, helm, yamllint and yamale are pinned in `mise.toml`.
+- The `ct` configuration is in `.github/chart-testing.yaml`.
 
 #### VKS add-on definition
 

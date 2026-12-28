@@ -4,7 +4,7 @@ This file provides guidance to AI coding agents working with this repository.
 
 ## Commands
 
-Install [mise](https://mise.jdx.dev): `make` runs the tools pinned in `mise.toml` through it. `make lint` needs Docker.
+Install [mise](https://mise.jdx.dev): `make` runs the tools pinned in `mise.toml` through it.
 
 ```bash
 make test          # Run unit tests (helm-unittest)

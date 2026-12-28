@@ -25,7 +25,8 @@ test-vks-acd:
 	mise exec -- ./hack/test-vks-acd.sh
 
 lint:
-	docker run ${DOCKER_ARGS} --env GIT_SAFE_DIR="true" --entrypoint /bin/sh --rm -v $(CURDIR):/charts -w /charts $(IMAGE_CHART_TESTING) /charts/hack/ct.sh lint
+	mise exec -- sh -c 'etc="$$(mise where helm-ct)/etc" && ct lint --config=.github/chart-testing.yaml \
+		--chart-yaml-schema="$$etc/chart_schema.yaml" --lint-conf="$$etc/lintconf.yaml" --charts traefik/,hub-manager/'
 
 lint-md:
 	mise exec -- rumdl check EXAMPLES.md README.md CONTRIBUTING.md hub-manager/README.md
