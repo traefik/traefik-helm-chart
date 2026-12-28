@@ -34,7 +34,7 @@ Starting with v34.x, to work around [Helm caveats](https://helm.sh/docs/chart_be
 
 ### Gateway API CRDs
 
-⚠️  Gateway API CRDs are no longer shipped with this chart.
+⚠️ Gateway API CRDs are no longer shipped with this chart.
 
 If you use the Kubernetes Gateway API provider, you will need to install them yourself before deploying Traefik:
 

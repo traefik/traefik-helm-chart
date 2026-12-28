@@ -1,4 +1,4 @@
-.PHONY: lint test snapshots test-changelog check-renovate vks-acd test-vks-acd
+.PHONY: lint lint-md test snapshots test-changelog check-renovate vks-acd test-vks-acd
 
 IMAGE_CHART_TESTING=quay.io/helmpack/chart-testing:v3.15.0
 
@@ -7,13 +7,13 @@ snapshots:
 	@mkdir -p traefik/tests/__snapshot__
 
 test: snapshots
-	./hack/test.sh
+	mise exec -- untt ./traefik ./hub-manager
 
 test-ns:
 	./hack/check-ns.sh
 
 test-changelog:
-	./hack/test-changelog.sh
+	mise exec -- ./hack/test-changelog.sh
 
 check-renovate:
 	./hack/check-renovate-hints.sh
@@ -27,12 +27,12 @@ test-vks-acd:
 lint:
 	docker run ${DOCKER_ARGS} --env GIT_SAFE_DIR="true" --entrypoint /bin/sh --rm -v $(CURDIR):/charts -w /charts $(IMAGE_CHART_TESTING) /charts/hack/ct.sh lint
 
+lint-md:
+	mise exec -- rumdl check EXAMPLES.md README.md CONTRIBUTING.md hub-manager/README.md
+
 docs:
 	mise exec -- helm-docs -o VALUES.md
 
-# $ helm plugin install https://github.com/helm-unittest/helm-unittest.git
-# To launch only one test
-# $ helm unittest -f 'tests/oci-config_test.yaml' traefik
 test-%:
 	docker run ${DOCKER_ARGS} --network=host --env GIT_SAFE_DIR="true" --entrypoint /bin/sh --rm -v $(CURDIR):/charts -v $(HOME)/.kube:/root/.kube -w /charts $(IMAGE_CHART_TESTING) /charts/hack/ct.sh $*
 

@@ -4,9 +4,8 @@ This Helm Chart requires extensive testing to ensure expected behavior are met f
 
 ## Requirements
 
-- `make test`: [Helm](https://helm.sh/docs/intro/install/) and the [helm-unittest](https://github.com/helm-unittest/helm-unittest) plugin
-- `make lint`: Docker
-- `make docs`, `make schema`, `make changelog` and the VKS targets: [mise](https://mise.jdx.dev), which installs the tools pinned in `mise.toml`
+- [mise](https://mise.jdx.dev), which installs the tools pinned in `mise.toml`
+- Docker, for `make lint`
 
 ## Test Driven Development
 

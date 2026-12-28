@@ -55,10 +55,6 @@
       matchPackageNames: ['bpsoraggi/helm-gh-pages'],
       enabled: false,
     },
-    {
-      matchPackageNames: ['helm-unittest/helm-unittest'],
-      extractVersion: '^v(?<version>.+)$',
-    },
     // We need to group all GH actions PRs to reduce number of PRs to review
     {
       "groupName": "GitHub actions",

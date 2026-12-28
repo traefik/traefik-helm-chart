@@ -4,11 +4,12 @@ This file provides guidance to AI coding agents working with this repository.
 
 ## Commands
 
-Install [mise](https://mise.jdx.dev): `make` runs the tools pinned in `mise.toml` through it. `make lint` needs Docker, `make test` needs Helm and the helm-unittest plugin.
+Install [mise](https://mise.jdx.dev): `make` runs the tools pinned in `mise.toml` through it. `make lint` needs Docker.
 
 ```bash
 make test          # Run unit tests (helm-unittest)
 make lint          # Static linting via chart-testing (ct)
+make lint-md       # Lint the Markdown files (rumdl)
 make test-ns       # Check namespace handling
 make docs          # Regenerate traefik/VALUES.md via helm-docs
 make schema        # Regenerate values.schema.json
@@ -20,9 +21,7 @@ make test-vks-acd  # Tests for hack/vks-acd.sh
 
 Run a single unit test file:
 ```bash
-helm unittest -f 'tests/TESTNAME_test.yaml' traefik
-# Or via Docker (same as make test but filtered):
-# Edit hack/test.sh temporarily, or run docker command from Makefile with -f flag
+mise exec -- untt -f 'tests/TESTNAME_test.yaml' traefik
 ```
 
 ## Architecture
