@@ -14,7 +14,7 @@ log:
   format:  # @schema enum:["common", "json", null]; type:[string, null]; default: "common"
 ```
 
-Documention is on the first comment, starting with `# --`
+Documentation is on the first comment, starting with `# --`
 Specific instructions for schema, when needed, are done with the inline comment starting with `# @schema`.
 
 ## Whitespace

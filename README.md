@@ -48,7 +48,7 @@ This chart's support policy aligns with the [upstream support policy](https://do
 
 If you need to use an unmaintained version of Traefik, it requires a previous version of the Chart.
 
-Below is non-exhaustive compatibility list:
+Below is a non-exhaustive compatibility list:
 
 | Traefik   | Chart | ArtifactHub   |
 |-----------|-------|---------------|

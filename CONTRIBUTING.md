@@ -31,7 +31,7 @@ While encouraging contributions, the philosophy leads to avoid introducing:
 
 ## Commit messages
 
-Commits messages should follow [conventional commits](https://www.conventionalcommits.org/en/v1.0.0/) specification and should specify a scope.
+Commit messages should follow the [conventional commits](https://www.conventionalcommits.org/en/v1.0.0/) specification and should specify a scope.
 
 All commits will appear in traefik helm chart changelog with one exception:
 
@@ -73,23 +73,23 @@ Several implementations have been experimented. Here are pros and cons of each:
         <td>
             <ul>
                 <li>simple</li>
-                <li>users can specify only install a subset of CRDs</li>
+                <li>users can install only a subset of CRDs</li>
                 <li>users don't have to bother with CRDs upgrades</li>
             </ul>
         </td>
         <td>
             <ul>
-                <li><code>--skip-crds</code> will be inefficient and can lost users</li>
-                <li>the first installation fails are CRDs are not rendered first by helm</li>
+                <li><code>--skip-crds</code> will be inefficient and can lose users</li>
+                <li>the first installation fails as CRDs are not rendered first by helm</li>
                 <li>when installing multiple instances, CRDs are attached to one instance</li>
             </ul>
         </td>
     </tr>
     <tr>
-        <td>seperated CRDs chart as main chart dependency</td>
+        <td>separate CRDs chart as main chart dependency</td>
         <td>
             <ul>
-                <li>users can specify only install a subset of CRDs</li>
+                <li>users can install only a subset of CRDs</li>
                 <li>users don't have to bother with CRDs upgrades</li>
                 <li>CRDs are versioned aside from main chart</li>
                 <li>users can install CRDs along with multiple instances of main chart</li>
@@ -97,17 +97,17 @@ Several implementations have been experimented. Here are pros and cons of each:
         </td>
         <td>
             <ul>
-                <li><code>--skip-crds</code> will be inefficient and can lost users</li>
-                <li>the first installation fails are CRDs are not rendered first by helm (helm doesn't respect dependency order)</li>
+                <li><code>--skip-crds</code> will be inefficient and can lose users</li>
+                <li>the first installation fails as CRDs are not rendered first by helm (helm doesn't respect dependency order)</li>
                 <li>when installing multiple instances, CRDs are attached to one instance</li>
             </ul>
         </td>
     </tr>
     <tr>
-        <td>seperated CRDs chart</td>
+        <td>separate CRDs chart</td>
         <td>
             <ul>
-                <li>users can specify only install a subset of CRDs</li>
+                <li>users can install only a subset of CRDs</li>
                 <li>users don't have to bother with CRDs upgrades</li>
                 <li>CRDs are versioned aside from main chart</li>
                 <li>users can install CRDs along with multiple instances of main chart</li>
@@ -115,15 +115,15 @@ Several implementations have been experimented. Here are pros and cons of each:
         </td>
         <td>
             <ul>
-                <li><code>--skip-crds</code> will be inefficient and can lost users</li>
-                <li>the first installation fails are CRDs are not rendered first by helm</li>
+                <li><code>--skip-crds</code> will be inefficient and can lose users</li>
+                <li>the first installation fails as CRDs are not rendered first by helm</li>
             </ul>
         </td>
     </tr>
     </tbody>
 </table>
 
-Consequently, we chose the last option, until the situation evolve on Helm side.
+Consequently, we chose the last option, until the situation evolves on the Helm side.
 
 ## Release process
 
