@@ -40,12 +40,6 @@ jobs:
             exit 1
           fi
 
-      - name: Lint Chart
-        run: make lint
-
-      - name: Test Chart
-        run: make test
-
       - name: Test overrideNamespace
         run: make test-ns
 
@@ -92,6 +86,12 @@ jobs:
         env:
           RUMDL_OUTPUT_FORMAT: github
         run: make lint-md
+
+      - name: Lint Chart
+        run: make lint
+
+      - name: Test Chart
+        run: make test
 
       - name: Create kind cluster
         if: steps.check.outputs.release
