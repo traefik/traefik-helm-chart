@@ -8,12 +8,10 @@
       {{- if .Values.deployment.podAnnotations }}
         {{- tpl (toYaml .Values.deployment.podAnnotations) . | nindent 8 }}
       {{- end }}
-      {{- if .Values.metrics }}
       {{- if $scrapeAnnotations }}
         prometheus.io/scrape: "true"
         prometheus.io/path: "/metrics"
         prometheus.io/port: {{ quote (index $enabledPorts .Values.metrics.prometheus.entryPoint).port }}
-      {{- end }}
       {{- end }}
       {{- end }}
       labels:

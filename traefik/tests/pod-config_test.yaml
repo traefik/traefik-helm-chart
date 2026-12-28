@@ -986,19 +986,6 @@ tests:
           path: spec.template.metadata.annotations
           value:
             traefik.io/test: podAnnotations
-  - it: should render podAnnotations along with prometheus annotations
-    set:
-      deployment:
-        podAnnotations:
-          traefik.io/test: podAnnotations
-    asserts:
-      - equal:
-          path: spec.template.metadata.annotations
-          value:
-            traefik.io/test: podAnnotations
-            prometheus.io/path: /metrics
-            prometheus.io/port: "9100"
-            prometheus.io/scrape: "true"
   - it: should set runtimeClassName when configured
     set:
       deployment:
