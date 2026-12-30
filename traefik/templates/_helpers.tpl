@@ -542,7 +542,8 @@ Check if using old localPlugin hostPath structure (for deprecation warning)
   IEC prefixes use power of 2 (e.g. 0x1p60 = 2^60) (Ki | Mi | Gi | Ti | Pi | Ei).
  */}}
 {{- define "traefik.convertMemToBytes" }}
-  {{- $mem := lower . -}}
+  {{- $value := toString . -}}
+  {{- $mem := lower $value -}}
   {{- if hasSuffix "e" $mem -}}
     {{- $mem = mulf (trimSuffix "e" $mem | float64) 1e18 -}}
   {{- else if hasSuffix "ei" $mem -}}
@@ -559,9 +560,9 @@ Check if using old localPlugin hostPath structure (for deprecation warning)
     {{- $mem = mulf (trimSuffix "g" $mem | float64) 1e9 -}}
   {{- else if hasSuffix "gi" $mem -}}
     {{- $mem = mulf (trimSuffix "gi" $mem | float64) 0x1p30 -}}
-  {{- else if hasSuffix "m" . -}}
+  {{- else if hasSuffix "m" $value -}}
     {{- $mem = divf (trimSuffix "m" $mem | float64) 1e3 -}}
-  {{- else if hasSuffix "M" . -}}
+  {{- else if hasSuffix "M" $value -}}
     {{- $mem = mulf (trimSuffix "m" $mem | float64) 1e6 -}}
   {{- else if hasSuffix "mi" $mem -}}
     {{- $mem = mulf (trimSuffix "mi" $mem | float64) 0x1p20 -}}
