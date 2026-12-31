@@ -1,13 +1,14 @@
 {{- define "traefik.podTemplate" }}
   {{- $enabledPorts := (include "traefik.enabledPorts" .) | fromYaml }}
   {{- $version := include "traefik.proxyVersion" $ }}
+  {{- $scrapeAnnotations := and (.Values.metrics).prometheus (not (((.Values.metrics).prometheus).serviceMonitor).enabled) }}
     metadata:
+      {{- if or .Values.deployment.podAnnotations $scrapeAnnotations }}
       annotations:
       {{- if .Values.deployment.podAnnotations }}
         {{- tpl (toYaml .Values.deployment.podAnnotations) . | nindent 8 }}
       {{- end }}
-      {{- if .Values.metrics }}
-      {{- if and (.Values.metrics.prometheus) (not (.Values.metrics.prometheus.serviceMonitor).enabled) }}
+      {{- if $scrapeAnnotations }}
         prometheus.io/scrape: "true"
         prometheus.io/path: "/metrics"
         prometheus.io/port: {{ quote (index $enabledPorts .Values.metrics.prometheus.entryPoint).port }}
