@@ -575,7 +575,7 @@ Check if using old localPlugin hostPath structure (for deprecation warning)
 
 {{- define "traefik.gomemlimit" }}
 {{- $percentage := .percentage -}}
-{{- $memlimitBytes := include "traefik.convertMemToBytes" .memory | mulf $percentage -}}
+{{- $memlimitBytes := include "traefik.convertMemToBytes" (toString .memory) | mulf $percentage -}}
 {{- printf "%dMiB" (divf $memlimitBytes 0x1p20 | floor | int64) -}}
 {{- end }}
 

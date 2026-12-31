@@ -27,6 +27,17 @@ tests:
           content:
             name: GOMEMLIMIT
             value: "110MiB"
+  - it: should have set GOMEMLIMIT with bytes memory limit given as a number
+    set:
+      resources:
+        limits:
+          memory: 128974848
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: GOMEMLIMIT
+            value: "110MiB"
   - it: should have set GOMEMLIMIT with exponential memory limit
     set:
       resources:
