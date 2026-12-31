@@ -4,7 +4,7 @@ This Helm Chart requires extensive testing to ensure expected behavior are met f
 
 ## Requirements
 
-All tests are run using Docker; no further dependencies are required.
+[mise](https://mise.jdx.dev), which installs the tools pinned in `mise.toml`.
 
 ## Test Driven Development
 
@@ -40,10 +40,8 @@ The static test suite has the following properties:
 
 The static test suite is implemented with the tool [`ct` (Chart Testing)](https://github.com/helm/chart-testing):
 
-- The Docker image of `ct` is used to ensure all sub-dependencies (helm, kubectl, yamale, etc.) are met for an easier experience for contributor.
-- All configuration of `ct` and linters are stored in the directory `lint/`. In particular, the file `lint/ct.yaml` contains
-the `ct` configuration.
-- Version Increment Check is done against the against the original repository, with the branch `master`. This repository is added as an additional git remote named `traefik` by the make target `lint`. If you wish to temporarly change this behavior, please edit the files `Makefile` and `lint/ct.yaml`.
+- `ct` is pinned in `mise.toml`. It needs `helm` on your PATH.
+- `ct` reads its configuration from `.ct/ct.yaml`.
 
 #### VKS add-on definition
 
@@ -53,4 +51,4 @@ the `ct` configuration.
 - The CI runs `make vks-acd` and fails if it changes either file.
 - `make test-vks-acd` checks that the script rewrites an annotation that does not decode or is on more than one line. The CI runs it too.
 
-Both targets need [mikefarah yq](https://github.com/mikefarah/yq) v4 and jq on the host. See [traefik/vks/README.md](traefik/vks/README.md).
+See [traefik/vks/README.md](traefik/vks/README.md).

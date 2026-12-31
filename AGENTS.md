@@ -4,25 +4,24 @@ This file provides guidance to AI coding agents working with this repository.
 
 ## Commands
 
-All commands run via Docker — no local tool installs required.
+Install [mise](https://mise.jdx.dev): `make` runs the tools pinned in `mise.toml` through it.
 
 ```bash
 make test          # Run unit tests (helm-unittest)
 make lint          # Static linting via chart-testing (ct)
+make lint-md       # Lint the Markdown files (rumdl)
 make test-ns       # Check namespace handling
 make docs          # Regenerate traefik/VALUES.md via helm-docs
-make schema        # Regenerate values.schema.json (requires helm-schema plugin: helm plugin install https://github.com/losisin/helm-values-schema-json.git)
+make schema        # Regenerate values.schema.json
 make changelog     # Update Changelogs
 make test-changelog # Golden tests for the artifacthub.io/changes annotation
-make vks-acd       # Regenerate the VKS add-on annotation from traefik/vks/ (needs mikefarah yq v4 and jq on the host)
+make vks-acd       # Regenerate the VKS add-on annotation from traefik/vks/
 make test-vks-acd  # Tests for hack/vks-acd.sh
 ```
 
 Run a single unit test file:
 ```bash
-helm unittest -f 'tests/TESTNAME_test.yaml' traefik
-# Or via Docker (same as make test but filtered):
-# Edit hack/test.sh temporarily, or run docker command from Makefile with -f flag
+mise exec -- untt -f 'tests/TESTNAME_test.yaml' traefik
 ```
 
 ## Architecture
@@ -104,7 +103,7 @@ When a PR needs user action on upgrade, even if it is not a breaking change, add
    - patch: everything else
 2. Bump `version` in `traefik/Chart.yaml` (and `hub-manager/Chart.yaml` only if that chart is released too), then `make docs`.
 3. Commit `chore(release): 🚀 publish X.Y.Z`. helm-changelog needs this commit to title the section, so commit first.
-4. Run `make changelog`, then amend the release commit with the updated `Changelog.md` and `Chart.yaml`. It also renames the VKS add-on definition after the new version, so it needs mikefarah yq v4 and jq on the host.
+4. Run `make changelog`, then amend the release commit with the updated `Changelog.md` and `Chart.yaml`. It also renames the VKS add-on definition after the new version.
 5. Add an `**Upgrade Notes**` block by hand in `Changelog.md`, after the commit list and before `### Default value changes`, when a change needs user action. List the PRs that need one with `gh pr list --state merged --label kind/upgrade-note --search "merged:>=YYYY-MM-DD"`, using the date of the last release. Keep each note short and link its PR.
 6. Run `make test-changelog`, then open the PR with the `kind/release` label.
 

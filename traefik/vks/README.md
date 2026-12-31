@@ -25,7 +25,7 @@ To change a default:
 3. Run `make test`.
 4. Commit the three files.
 
-The ACD is named `traefik.<chart version>`, so `make changelog` runs the same generator at release. The CI runs `make vks-acd` and fails if it changes a file. The target needs mikefarah yq v4 and jq.
+The ACD is named `traefik.<chart version>`, so `make changelog` runs the same generator at release. The CI runs `make vks-acd` and fails if it changes a file. The target needs [mise](https://mise.jdx.dev).
 
 Kubernetes applies a nested default only when its parent object exists, so every object in the schema carries `default: {}`: an empty AddonConfig then gets every default above. `hack/vks-acd.sh` refuses to write anything when an object under `helmValues` or `helmOptions` lacks `type: object` or `default: {}`, or when an object under `helmValues` lacks `x-kubernetes-preserve-unknown-fields: true`.
 

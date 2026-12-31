@@ -1,0 +1,9 @@
+[tools]
+helm-ct = "3.15.0"
+helm-docs = "1.16.1"
+jq = "1.8.2"
+rumdl = "0.4.4"
+yq = "4.55.1"
+"github:helm-unittest/helm-unittest" = "1.1.0"
+"github:losisin/helm-values-schema-json" = "3.0.1"
+"github:traefik/helm-changelog" = "1.0.0"

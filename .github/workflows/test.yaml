@@ -27,39 +27,18 @@ jobs:
           git config user.name "$GITHUB_ACTOR"
           git config user.email "$GITHUB_ACTOR@users.noreply.github.com"
 
-      - name: Check hub-manager if values schema is up-to-date
-        uses: losisin/helm-values-schema-json-action@7cfeccbac7065ba2c040c32ecc6b427e9e5af7be # v4.0.1
+      - name: Install tools from mise.toml
+        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         with:
-          working-directory: hub-manager
-          fail-on-diff: true
-          useHelmDocs: true
+          cache: false # restoring it takes longer than downloading the tools
 
-      - name: Check traefik if values schema is up-to-date
-        uses: losisin/helm-values-schema-json-action@7cfeccbac7065ba2c040c32ecc6b427e9e5af7be # v4.0.1
-        with:
-          working-directory: traefik
-          fail-on-diff: true
-          useHelmDocs: true
-
-      - name: Lint Chart
-        run: make lint
-
-      - name: Install Helm
-        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
-        with:
-          # renovate: datasource=github-releases depName=helm/helm
-          version: v4.3.3
-
-      - name: Install helm-unittest plugin
-        env:
-          # renovate: datasource=github-releases depName=helm-unittest/helm-unittest
-          HELM_UNITTEST_VERSION: 1.1.0
-        # --verify=false: Helm v4 verifies plugins by default, but the GitHub-release
-        # source ships no verification data, so the install fails without it.
-        run: helm plugin install https://github.com/helm-unittest/helm-unittest --version "$HELM_UNITTEST_VERSION" --verify=false
-
-      - name: Test Chart
-        run: make test
+      - name: Check values schemas
+        run: |
+          make schema
+          if ! git diff --exit-code -- traefik/values.schema.json hub-manager/values.schema.json; then
+            echo "The values schemas are out of date. Run make schema"
+            exit 1
+          fi
 
       - name: Test overrideNamespace
         run: make test-ns
@@ -104,10 +83,15 @@ jobs:
           exit 0
 
       - name: Lint markdown
-        uses: nosborn/github-action-markdown-cli@508d6cefd8f0cc99eab5d2d4685b1d5f470042c1 # v3.5.0
-        with:
-          files: "{EXAMPLES,README,CONTRIBUTING}.md hub-manager/README.md"
-          config_file: .markdownlint.json
+        env:
+          RUMDL_OUTPUT_FORMAT: github
+        run: make lint-md
+
+      - name: Lint Chart
+        run: make lint
+
+      - name: Test Chart
+        run: make test
 
       - name: Create kind cluster
         if: steps.check.outputs.release
