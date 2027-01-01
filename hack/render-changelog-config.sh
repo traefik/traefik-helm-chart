@@ -43,3 +43,6 @@ export VERSION_SUPPORT
 
 envsubst <.github/workflows/changelog.json >"${OUTPUT}"
 cat "${OUTPUT}"
+
+# With invalid JSON, the changelog action silently uses its default format.
+jq -e .template "${OUTPUT}" >/dev/null
