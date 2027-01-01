@@ -530,8 +530,8 @@
            {{- if .Values.providers.kubernetesCRD.allowCrossNamespace }}
           - "--providers.kubernetescrd.allowCrossNamespace=true"
            {{- end }}
-           {{- with .Values.providers.kubernetesCRD.crossProviderNamespaces }}
-          - "--providers.kubernetescrd.crossProviderNamespaces={{ join "," . }}"
+           {{- if ne .Values.providers.kubernetesCRD.crossProviderNamespaces nil }}
+          - "--providers.kubernetescrd.crossProviderNamespaces={{ join "," .Values.providers.kubernetesCRD.crossProviderNamespaces }}"
            {{- end }}
            {{- with .Values.providers.kubernetesCRD.defaultTLSResourcesNamespace }}
           - "--providers.kubernetescrd.defaultTLSResourcesNamespace={{ . }}"
@@ -559,8 +559,8 @@
            {{- if .Values.providers.kubernetesIngress.allowExternalNameServices }}
           - "--providers.kubernetesingress.allowExternalNameServices=true"
            {{- end }}
-           {{- with .Values.providers.kubernetesIngress.crossProviderNamespaces }}
-          - "--providers.kubernetesingress.crossProviderNamespaces={{ join "," . }}"
+           {{- if ne .Values.providers.kubernetesIngress.crossProviderNamespaces nil }}
+          - "--providers.kubernetesingress.crossProviderNamespaces={{ join "," .Values.providers.kubernetesIngress.crossProviderNamespaces }}"
            {{- end }}
            {{- if ne .Values.providers.kubernetesIngress.allowEmptyServices nil }}
             {{- with .Values.providers.kubernetesIngress.allowEmptyServices | toString }}
@@ -626,8 +626,8 @@
             {{- if .nativeLBByDefault }}
           - "--providers.kubernetesgateway.nativeLBByDefault=true"
             {{- end }}
-            {{- with .crossProviderNamespaces }}
-          - "--providers.kubernetesgateway.crossProviderNamespaces={{ join "," . }}"
+            {{- if ne .crossProviderNamespaces nil }}
+          - "--providers.kubernetesgateway.crossProviderNamespaces={{ join "," .crossProviderNamespaces }}"
             {{- end }}
             {{- if or .namespaces (and $.Values.rbac.enabled $.Values.rbac.namespaced) }}
           - "--providers.kubernetesgateway.namespaces={{ template "providers.kubernetesGateway.namespaces" $ }}"
